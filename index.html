@@ -3,15 +3,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Ramen Noodle Recept Generator</title>
+  <title>Noodle Recipe Generator</title>
   <meta name="description" content="Ramen noodle recept generator: hydratatie, aantal porties en portiegrootte in; volledige noodle-recept output." />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet/less" type="text/css" href="styles.less" />
+  <script src="https://cdn.jsdelivr.net/npm/less@4.2.0"></script>
 </head>
 <body>
   <div class="wrap">
-    <h1>Ramen noodle recept generator</h1>
-    <p class="sub">Input: hydratatie, aantal porties, portiegrootte. Output: volledig noodle-recept (met vaste aannames).</p>
+    <header class="brandHeader">
+      <div class="brandLeft">
+        <img class="brandLogo" src="assets/logo-nv-an.svg" alt="Logo" />
+        <div class="brandText">
+          <div class="brandKicker">Ramen noodles</div>
+          <h1 class="brandTitle">Recept generator</h1>
+        </div>
+      </div>
+      <div class="brandRight">
+        <span class="brandBadge">Noodles-only</span>
+      </div>
+    </header>
+
+    <p class="sub">Vul hydratatie, aantal porties en portiegrootte in. De rest rolt eruit als recept.</p>
 
     <div class="grid">
       <div class="card">
@@ -72,9 +85,9 @@
       <pre id="output">—</pre>
     </div>
 
-    <p class="footnote muted">
+    <footer class="footnote muted">
       Noot: dit is een reken-tool. Alkaline (Na₂CO₃) is krachtig; houd je aan je gekozen % en weeg nauwkeurig.
-    </p>
+    </footer>
   </div>
 
   <script src="app.js"></script>
