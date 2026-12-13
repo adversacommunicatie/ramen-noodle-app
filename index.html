@@ -167,18 +167,44 @@ footer a{color:var(--oranje);text-decoration:none}
 .toast.toon{visibility:visible;transform:translateX(-50%) translateY(0)}
 
 /* print */
+#printblad{display:none}
+@page{size:A4;margin:14mm 14mm 12mm}
 @media print{
-  body{background:#fff;color:#000}
-  header,.hero,main>div:first-child,.res-acties,.wissel,.recepten,.toast{display:none!important}
-  footer{color:#555;border-top:1px solid #ccc;margin-top:20px}
-  footer .copyright{color:#000}
-  main{display:block;padding:0}
-  aside{position:static}
-  .resultaat{background:#fff;color:#000;border:0}
-  td,td.n,.stat b,tr.totaal td.n,.res-kop input{color:#000}
-  .stat{background:#fff}
-  tr.groep td{color:#c25e00}
+  html,body{background:#fff!important;color:#111}
+  body>*:not(#printblad){display:none!important}
+  #printblad{display:block;font-family:var(--font);color:#111;font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+#printblad .pb-kop{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#08080A;color:#fff;padding:16px 20px;border-bottom:4px solid #F09722}
+#printblad .pb-kop .links{display:flex;align-items:center;gap:14px}
+#printblad .pb-kop img{width:58px;height:58px}
+#printblad .pb-kop h1{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:19pt;line-height:1.05;color:#F7C71E}
+#printblad .pb-kop .naam{margin-top:4px;font-size:11pt;color:#fff;letter-spacing:.02em}
+#printblad .pb-kop svg{height:38px;width:auto}
+#printblad .pb-balk{height:4px;background:linear-gradient(90deg,#E5241F,#F09722,#F7C71E)}
+#printblad .kerncijfers{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid #ddd;border-top:0;margin-bottom:14px}
+#printblad .kerncijfers div{padding:9px 10px;border-right:1px solid #ddd}
+#printblad .kerncijfers div:last-child{border-right:0}
+#printblad .kerncijfers b{display:block;font-weight:800;font-size:15pt;color:#111}
+#printblad .kerncijfers span{font-size:7.5pt;text-transform:uppercase;letter-spacing:.1em;color:#666}
+#printblad h2{all:unset;display:block;font-weight:800;text-transform:uppercase;letter-spacing:.14em;font-size:10pt;color:#C25E00;margin:14px 0 6px;padding-bottom:4px;border-bottom:2px solid #F09722}
+#printblad .kolommen{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
+#printblad table{width:100%;border-collapse:collapse}
+#printblad th{font-weight:400;font-size:7.5pt;text-transform:uppercase;letter-spacing:.1em;color:#666;text-align:right;padding:4px 6px;border-bottom:1px solid #ccc}
+#printblad th:nth-child(2){text-align:left}
+#printblad td{padding:6px;border-bottom:1px solid #e6e6e6;color:#111;vertical-align:top}
+#printblad td.n{text-align:right;font-weight:800;white-space:nowrap;font-size:10.5pt;color:#111}
+#printblad td .sub{display:block;font-size:8pt;color:#777}
+#printblad td.vink{width:18px;padding-right:0}
+#printblad td.vink i{display:inline-block;width:11px;height:11px;border:1.5px solid #999;margin-top:2px}
+#printblad tr.tot td{border-top:2px solid #111;border-bottom:0;font-weight:800}
+#printblad tr.tot td.n{font-size:12pt;color:#C25E00}
+#printblad ol{margin:0;padding-left:18px}
+#printblad ol li{margin-bottom:6px;padding-left:2px}
+#printblad ol li b{font-weight:800}
+#printblad .notitie{border:1px solid #ddd;min-height:70px;padding:8px 10px;color:#999;font-size:8pt}
+#printblad .let{margin-top:10px;padding:8px 10px;background:#FFF6E5;border-left:3px solid #F09722;font-size:8.5pt}
+#printblad .pb-voet{margin-top:16px;padding-top:8px;border-top:1px solid #ccc;display:flex;justify-content:space-between;font-size:7.5pt;color:#777}
+#printblad .pb-voet b{color:#111;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -329,6 +355,7 @@ footer a{color:var(--oranje);text-decoration:none}
 </footer>
 
 <div class="toast" id="toast"></div>
+<div id="printblad" aria-hidden="true"></div>
 
 <script>
 'use strict';
@@ -582,7 +609,58 @@ $('btnOpslaan').onclick=()=>{
   if(i>=0) l[i]=kopie(st); else l.unshift(kopie(st));
   zetRecepten(l); bewaarHuidig(); melding('Recept opgeslagen');
 };
-$('btnPrint').onclick=()=>{ try{ window.print(); }catch(e){ melding('Printen lukt hier niet'); } };
+function kooktijd(mm){ return mm<=1.2?'1 à 1½ minuut':mm<=1.7?'ongeveer 2 minuten':mm<=2.5?'2½ à 3 minuten':'4 à 5 minuten'; }
+function maakPrintblad(){
+  const r=reken(st), P=r.P, sm=SNIJMESSEN[st.snijmes];
+  const g=v=>fmt(v,v<10?2:1)+' g';
+  const logo=(document.querySelector('header svg.logo')||{outerHTML:''}).outerHTML.replace(/<style>[\s\S]*?<\/style>/,'').replace(/class="logo"/,'');
+  const rij=(naam,sub,v)=>`<tr><td class="vink"><i></i></td><td>${esc(naam)}${sub?`<span class="sub">${sub}</span>`:''}</td><td class="n">${g(v)}</td><td class="n">${g(v/P)}</td></tr>`;
+  let rows='';
+  r.meel.forEach(m=>rows+=rij(m.naam,`${fmt(m.pct,1)}% van het meel · ${fmt(m.p,1)}% eiwit`,m.g));
+  rows+=rij('Water',`${fmt(st.hydratatie,1)}% hydratatie${r.aangepast?' · al gecorrigeerd voor natte toevoegingen':''}`,Math.max(r.water,0));
+  rows+=rij('Kansui',`${st.kansuiProduct?esc(st.kansuiProduct)+' · ':''}${fmt(st.kansui,1)}%${st.natrium<100?` · ${st.natrium}% natrium / ${100-st.natrium}% kalium`:''}`,r.kansui);
+  rows+=rij('Zout',`${fmt(st.zout,1)}%`,r.zout);
+  r.toe.forEach(t=>rows+=rij(t.naam,`${fmt(t.pct,1)}%`,t.g));
+  rows+=`<tr class="tot"><td></td><td>Totaal deeg</td><td class="n">${g(r.deeg)}</td><td class="n">${g(r.deeg/P)}</td></tr>`;
+  const nat=r.toe.filter(t=>t.w>0), droog=r.toe.filter(t=>!t.w);
+  const datum=new Date().toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'});
+  $('printblad').innerHTML=`
+  <div class="pb-kop"><div class="links"><img src="${document.querySelector('.app-icoon').src}" alt=""><div><h1>Ramen noedels</h1><div class="naam">${esc(st.naam||'Recept')} · ${P} ${P===1?'portie':'porties'} à ${st.gewicht} g</div></div></div>${logo}</div>
+  <div class="pb-balk"></div>
+  <div class="kerncijfers">
+    <div><b>${fmt(st.hydratatie,1)}%</b><span>Hydratatie</span></div>
+    <div><b>${fmt(r.eiwitPct,1)}%</b><span>Eiwit</span></div>
+    <div><b>${fmt(st.kansui,1)}%</b><span>Kansui</span></div>
+    <div><b>${fmt(st.zout,1)}%</b><span>Zout</span></div>
+    <div><b>${fmt(sm[1],1)} mm</b><span>No. ${sm[0]}</span></div>
+  </div>
+  <div class="kolommen">
+    <div>
+      <h2>Ingrediënten</h2>
+      <table><thead><tr><th></th><th>Ingrediënt</th><th>Totaal</th><th>Per portie</th></tr></thead><tbody>${rows}</tbody></table>
+      ${r.water<0?'<div class="let"><b>Let op:</b> de natte toevoegingen bevatten meer water dan de hydratatie toestaat. Pas het recept aan.</div>':''}
+      <h2>Notities</h2>
+      <div class="notitie">Resultaat, textuur, aanpassingen voor de volgende keer…</div>
+    </div>
+    <div>
+      <h2>Werkwijze</h2>
+      <ol>
+        <li>Los <b>${g(r.kansui)} kansui</b> en <b>${g(r.zout)} zout</b> op in <b>${g(Math.max(r.water,0))} water</b>${nat.length?`; klop daar de ${nat.map(t=>esc(t.naam.toLowerCase())).join(' en ')} door`:''}. Draag handschoenen bij het afwegen van kansui.</li>
+        <li>Meng het meel${droog.length?` met ${droog.map(t=>esc(t.naam.toLowerCase())).join(' en ')}`:''} in een grote kom of keukenmachine.</li>
+        <li>Voeg de vloeistof in 3 delen toe en meng 5 à 10 minuten tot een droog, kruimelig deeg dat samenklontert als je erin knijpt.</li>
+        <li>Pers het deeg samen tot een bal of plaat, verpak het luchtdicht en laat 30 à 60 minuten rusten.</li>
+        <li>Wals het deeg in stappen dun, vouw dubbel en wals opnieuw (2 à 3 keer) tot een gladde plaat.</li>
+        <li>Snij met snijmes <b>No. ${sm[0]} (${fmt(sm[1],1)} mm)</b> en bestuif de noedels met aardappelzetmeel.</li>
+        <li>Laat de noedels bij voorkeur een nacht afgedekt in de koelkast rijpen.</li>
+        <li>Kook ruim water en kook de noedels <b>${kooktijd(sm[1])}</b> (richtlijn). Goed uitlekken en direct serveren.</li>
+      </ol>
+      <div class="let">Percentages zijn bakkerspercentages: berekend over het gewicht van het meel. Kooktijden zijn een richtlijn; proef altijd.</div>
+    </div>
+  </div>
+  <div class="pb-voet"><span><b>© ${Math.max(2026,new Date().getFullYear())} Nieuw Vuur</b> · Alle rechten voorbehouden</span><span>Ramen Noedel Calculator · Adversa · ${datum}</span></div>`;
+}
+window.addEventListener('beforeprint',maakPrintblad);
+$('btnPrint').onclick=()=>{ maakPrintblad(); const oud=document.title; document.title=(st.naam?st.naam+' – ':'')+'Ramen recept'; try{ window.print(); }catch(e){ melding('Printen lukt hier niet'); } setTimeout(()=>document.title=oud,1000); };
 $('btnReset').onclick=()=>{ st=kopie(STANDAARD); vulVelden(); melding('Standaardwaarden hersteld'); };
 $('btnDelen').onclick=async()=>{
   const url=location.href.split('#')[0]+'#r='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(st)))));
