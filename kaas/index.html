@@ -251,6 +251,12 @@ input[type=time]{background:var(--zwart);border:1px solid var(--lijn);padding:9p
 .zoek{width:100%;max-width:360px;margin-bottom:18px}
 .kaasgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .kaaskaart{position:relative;text-align:left;border:1px solid #2c2c2e;background:var(--antraciet);padding:18px 18px 16px;cursor:pointer;color:var(--licht);transition:border-color .2s,transform .2s;display:flex;flex-direction:column;gap:6px}
+.kaasbeeld{display:block;margin:-18px -18px 6px;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid #2c2c2e}
+.kaasbeeld svg{display:block;width:100%;height:100%;transition:transform .3s}
+.kaaskaart:hover .kaasbeeld svg{transform:scale(1.04)}
+.rbeeld{flex:0 0 220px;max-width:220px;aspect-ratio:16/10;border:1px solid #2c2c2e}
+.rbeeld svg{display:block;width:100%;height:100%}
+@media(max-width:640px){.recept-kop{flex-direction:column;align-items:stretch}.rbeeld{max-width:none;flex-basis:auto}}
 .kaaskaart::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--vuur)}
 .kaaskaart:hover{border-color:var(--oranje);transform:translateY(-2px)}
 .kaaskaart b{font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--wit);font-size:15px}
@@ -261,7 +267,7 @@ input[type=time]{background:var(--zwart);border:1px solid var(--lijn);padding:9p
 .niveau i.v{background:var(--geel)}
 .terug{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--oranje);cursor:pointer;text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:13px;padding:0;margin-bottom:12px}
 .terug:hover{color:var(--geel)}
-.recept-kop{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.recept-kop{display:flex;align-items:center;gap:24px}
 .recept-kop h1{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(32px,5.5vw,64px);line-height:1.05;color:var(--geel)}
 .recept-kop p{margin:6px 0 0;max-width:680px}
 .melkuit{margin-top:14px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -334,7 +340,7 @@ body.wk-aan .toast{bottom:180px}
   <div class="hero" style="padding-bottom:10px">
     <button class="terug" id="terug">← Alle kazen</button>
     <div class="recept-kop">
-      <div><h1 id="rTitel"></h1><p id="rKort"></p></div>
+      <div class="rbeeld" id="rBeeld"></div><div><h1 id="rTitel"></h1><p id="rKort"></p></div>
     </div>
   </div>
   <main>
@@ -394,7 +400,7 @@ body.wk-aan .toast{bottom:180px}
 
 <footer>
   <div class="copyright">© <span id="jaar">2026</span> Nieuw Vuur · Alle rechten voorbehouden</div>
-  Kaas Recepten Creator <span style="opacity:.6">(versie 2.1)</span> · een uitgave van <a href="https://www.adversa.nl" target="_blank" rel="noopener">Adversa Nieuw Vuur</a> · Ook van Nieuw Vuur: <a href="../">Ramen Noedel Calculator</a><br>
+  Kaas Recepten Creator <span style="opacity:.6">(versie 2.2)</span> · een uitgave van <a href="https://www.adversa.nl" target="_blank" rel="noopener">Adversa Nieuw Vuur</a> · Ook van Nieuw Vuur: <a href="../">Ramen Noedel Calculator</a><br>
   Doseringen, tijden en opbrengsten zijn richtlijnen voor thuisgebruik; volg bij twijfel de verpakking van je zuursel en stremsel.
 </footer>
 
@@ -417,6 +423,153 @@ body.wk-aan .toast{bottom:180px}
 <div id="printblad" aria-hidden="true"></div>
 
 <script>
+/* ---------- illustraties (eigen stijl, vlak, donkere rand) ---------- */
+const ART = (() => {
+  const O = '#0b0b0d';            // omlijning
+  const SW = 4;                   // lijndikte
+  let uid = 0;
+  const g = (s) => s;
+  const holes = (list, fill = '#c98f12') => list.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.8}" fill="${fill}" stroke="${O}" stroke-width="2"/>`).join('');
+  const achter = (id) => `
+    <defs>
+      <radialGradient id="gl${id}" cx=".78" cy=".72" r=".75"><stop offset="0" stop-color="#E5241F" stop-opacity=".55"/><stop offset=".55" stop-color="#E5241F" stop-opacity=".12"/><stop offset="1" stop-color="#E5241F" stop-opacity="0"/></radialGradient>
+      <linearGradient id="vl${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E5241F"/><stop offset=".55" stop-color="#F09722"/><stop offset="1" stop-color="#F7C71E"/></linearGradient>
+      <linearGradient id="sw${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E5241F" stop-opacity="0"/><stop offset=".6" stop-color="#F0561F" stop-opacity=".85"/><stop offset="1" stop-color="#F09722" stop-opacity=".2"/></linearGradient>
+    </defs>
+    <rect width="320" height="200" fill="#121214"/>
+    <rect width="320" height="200" fill="url(#gl${id})"/>
+    <path d="M-10 170 C 80 120, 200 175, 330 95 L 330 112 C 210 190, 90 140, -10 186 Z" fill="url(#sw${id})"/>
+    <path d="M44 74 C 26 56, 40 36, 52 20 C 54 34, 66 40, 64 56 C 74 48, 74 38, 72 30 C 86 46, 84 66, 70 78 C 62 86, 50 84, 44 74 Z" fill="url(#vl${id})" stroke="${O}" stroke-width="3"/>`;
+
+  /* wiel + punt (Gouda-achtigen) */
+  function wiel(o, id) {
+    const korst = o.korst, pasta = o.pasta, top = o.top || korst;
+    let s = '';
+    // wiel achter
+    s += `<path d="M96 70 L96 132 A70 18 0 0 0 236 132 L236 70 Z" fill="${korst}" stroke="${O}" stroke-width="${SW}"/>`;
+    s += `<ellipse cx="166" cy="70" rx="70" ry="18" fill="${top}" stroke="${O}" stroke-width="${SW}"/>`;
+    if (o.motief === 'zigzag') { let z = ''; for (let x = 104; x < 230; x += 12) z += `M${x} 94 l6 -8 l6 8 `; s += `<path d="${z}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="2.5"/><path d="${z.replace(/ 94/g, ' 118')}" fill="none" stroke="${O}" stroke-opacity=".35" stroke-width="2.5"/>`; }
+    if (o.motief === 'stip') { let z = ''; for (let x = 108; x < 228; x += 10) for (let y = 88; y < 132; y += 10) z += `<circle cx="${x}" cy="${y}" r="1.6"/>`; s += `<g fill="${O}" opacity=".35">${z}</g>`; }
+    if (o.motief === 'vlek') s += `<g fill="${O}" opacity=".18"><ellipse cx="120" cy="100" rx="10" ry="6"/><ellipse cx="160" cy="116" rx="14" ry="7"/><ellipse cx="205" cy="96" rx="9" ry="5"/><ellipse cx="190" cy="128" rx="8" ry="4"/><ellipse cx="150" cy="66" rx="16" ry="5"/></g>`;
+    if (o.motief === 'doek') s += `<g stroke="${O}" stroke-opacity=".22" stroke-width="2">${[104,116,128,140,152,164,176,188,200,212,224].map(x=>`<line x1="${x}" y1="80" x2="${x}" y2="140"/>`).join('')}</g>`;
+    if (o.glans !== false) s += `<path d="M106 84 L106 124" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>`;
+    // punt voor
+    s += `<path d="M150 150 L268 136 L268 172 L150 186 Z" fill="${pasta}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`;
+    s += `<path d="M150 150 L268 136 L214 118 Z" fill="${top}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>`;
+    s += `<path d="M150 150 L268 136" stroke="${korst}" stroke-width="6"/><path d="M150 150 L268 136" stroke="${O}" stroke-width="2" fill="none"/>`;
+    if (o.gaten) s += holes(o.gaten, o.gatKleur);
+    if (o.kristal) s += `<g fill="#fff" opacity=".8">${[[170,162],[190,170],[214,158],[236,166],[252,152],[182,154],[226,176],[200,178]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8"/>`).join('')}</g>`;
+    if (o.aders) s += `<g fill="none" stroke="${o.aders}" stroke-width="3.2" stroke-linecap="round"><path d="M160 160 q14 6 22 -2 t20 6"/><path d="M196 176 q10 -10 24 -4 t18 -8"/><path d="M226 150 q8 8 20 2"/><path d="M172 176 q4 -6 12 -4"/></g>`;
+    return s;
+  }
+  /* bol (Edammer) */
+  function bol(o) {
+    return `<circle cx="150" cy="112" r="56" fill="${o.korst}" stroke="${O}" stroke-width="${SW}"/>
+      <path d="M118 80 A40 40 0 0 1 150 66" stroke="#fff" stroke-opacity=".4" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M190 182 L190 122 A46 46 0 0 1 282 122 L282 182 Z" fill="${o.korst}" stroke="${O}" stroke-width="${SW}"/>
+      <path d="M200 182 L200 124 A36 36 0 0 1 272 124 L272 182 Z" fill="${o.pasta}" stroke="${O}" stroke-width="2"/>
+      ${holes([[226,140,4],[248,160,3],[218,166,3]], '#d9a73a')}`;
+  }
+  /* zacht rond met witte korst */
+  function witkorst(o) {
+    const klein = o.klein;
+    const cx = klein ? 140 : 150, rx = klein ? 56 : 74;
+    let dots = ''; for (let i = 0; i < 26; i++) { const a = i * 2.39, r = (i % 7) * 8; dots += `<circle cx="${cx + Math.cos(a) * r * (rx / 60)}" cy="${80 + Math.sin(a) * r * 0.25}" r="1.8"/>`; }
+    return `<path d="M${cx - rx} 80 L${cx - rx} 112 A${rx} 18 0 0 0 ${cx + rx} 112 L${cx + rx} 80 Z" fill="#EDEAE2" stroke="${O}" stroke-width="${SW}"/>
+      <ellipse cx="${cx}" cy="80" rx="${rx}" ry="18" fill="#FAF8F2" stroke="${O}" stroke-width="${SW}"/>
+      <g fill="#cfc8b8">${dots}</g>
+      <path d="M168 150 L266 138 L266 168 L168 180 Z" fill="${o.pasta}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M171 154 L263 142.5" stroke="#FAF8F2" stroke-width="5"/><path d="M171 176 L263 164.5" stroke="#FAF8F2" stroke-width="5"/>
+      <path d="M168 150 L266 138 L222 122 Z" fill="#FAF8F2" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M168 150 L266 138 L266 168 L168 180 Z" fill="none" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M180 178 q6 12 14 10 q6 -2 4 -12" fill="${o.pasta}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+      ${klein ? `<path d="M214 80 h58 v28 h-58 z" fill="#d7b27a" stroke="${O}" stroke-width="3"/><path d="M214 80 l8 -9 h58 l-8 9" fill="#e6c48e" stroke="${O}" stroke-width="3"/><path d="M272 80 l8 -9 v28 l-8 9z" fill="#c49c62" stroke="${O}" stroke-width="3"/>` : ''}`;
+  }
+  /* kom met verse kaas */
+  function kom(o) {
+    let tex = '';
+    if (o.tex === 'korrel') for (let i = 0; i < 22; i++) tex += `<circle cx="${112 + (i * 37) % 100}" cy="${82 + (i * 13) % 26}" r="${4 + (i % 3)}" fill="#fff" stroke="${O}" stroke-width="1.6"/>`;
+    if (o.tex === 'grain') for (let i = 0; i < 40; i++) tex += `<circle cx="${110 + (i * 29) % 104}" cy="${84 + (i * 11) % 24}" r="1.6" fill="#d8d0bc"/>`;
+    if (o.tex === 'swirl') tex = `<path d="M128 96 q30 -26 62 -6 q-26 -6 -44 8 q20 -4 34 4" fill="none" stroke="#e7dcc0" stroke-width="4" stroke-linecap="round"/>`;
+    if (o.tex === 'mes') tex = `<path d="M178 70 l58 -26 l6 6 l-56 30 z" fill="#c9cdd3" stroke="${O}" stroke-width="3"/><path d="M236 44 l26 -12 l6 8 l-26 12 z" fill="#3a2a1a" stroke="${O}" stroke-width="3"/>`;
+    return `<path d="M96 104 Q160 30 222 104 Z" fill="${o.kaas}" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>${tex}
+      <path d="M84 104 L236 104 Q232 170 160 172 Q88 170 84 104 Z" fill="#F3F1EC" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M96 116 Q104 156 150 162" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M118 172 L202 172 L196 184 L124 184 Z" fill="#E1DDD3" stroke="${O}" stroke-width="3"/>
+      <path d="M100 104 L220 104" stroke="${o.accent || '#F09722'}" stroke-width="4"/>`;
+  }
+  function mozzarella() {
+    return `<ellipse cx="166" cy="164" rx="112" ry="18" fill="#2a2a2e" stroke="${O}" stroke-width="${SW}"/>
+      <circle cx="128" cy="124" r="38" fill="#FBFAF6" stroke="${O}" stroke-width="${SW}"/><circle cx="196" cy="130" r="32" fill="#F6F4EE" stroke="${O}" stroke-width="${SW}"/>
+      <circle cx="242" cy="144" r="18" fill="#FBFAF6" stroke="${O}" stroke-width="${SW}"/>
+      <path d="M110 104 q8 -10 22 -10" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M182 92 q30 -40 66 -26 q-14 34 -66 26 z" fill="#4FA33A" stroke="${O}" stroke-width="3"/><path d="M190 90 q24 -14 50 -22" stroke="#2c6b20" stroke-width="2" fill="none"/>`;
+  }
+  function blokken(o) {
+    if (o.soort === 'halloumi') return `
+      <path d="M96 120 L208 104 L250 128 L138 146 Z" fill="#F5EBD0" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M96 120 L138 146 L138 166 L96 140 Z" fill="#E8DCBC" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M138 146 L250 128 L250 148 L138 166 Z" fill="#EFE3C4" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <g stroke="#6b3d12" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M124 120 l52 -8"/><path d="M134 130 l56 -8"/><path d="M146 140 l58 -9"/><path d="M160 128 l60 -9" opacity=".6"/></g>
+      <path d="M120 96 q14 -26 38 -22 q-8 24 -38 22z" fill="#4FA33A" stroke="${O}" stroke-width="3"/>`;
+    if (o.soort === 'feta') return `
+      <ellipse cx="170" cy="160" rx="120" ry="22" fill="#e7e2d6" stroke="${O}" stroke-width="${SW}"/>
+      <path d="M104 100 L196 88 L240 106 L148 120 Z" fill="#FFFFFF" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M104 100 L148 120 L148 158 L104 138 Z" fill="#EFEDE6" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <path d="M148 120 L240 106 L240 144 L148 158 Z" fill="#F7F6F1" stroke="${O}" stroke-width="${SW}" stroke-linejoin="round"/>
+      <g fill="#d8d4c8">${[[170,134],[200,128],[220,138],[186,146],[160,142]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4"/>`).join('')}</g>
+      <ellipse cx="256" cy="160" rx="12" ry="9" fill="#2b2b33" stroke="${O}" stroke-width="3"/><ellipse cx="236" cy="168" rx="11" ry="8" fill="#3c3a46" stroke="${O}" stroke-width="3"/>
+      <path d="M82 156 l10 -4 l6 6 z M268 140 l8 -2 l2 6 z" fill="#fff" stroke="${O}" stroke-width="2"/>`;
+    // paneer: blokjes
+    const blok = (x, y, s, gebakken) => `<path d="M${x} ${y} l${s} -${s * .35} l${s * .7} ${s * .35} l-${s} ${s * .35} z" fill="${gebakken ? '#E9B85A' : '#FFFFFF'}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M${x} ${y} l${s * .7} ${s * .35} v${s * .8} l-${s * .7} -${s * .35} z" fill="#F1EEE6" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M${x + s * .7} ${y + s * .35} l${s} -${s * .35} v${s * .8} l-${s} ${s * .35} z" fill="${gebakken ? '#F2C36B' : '#F8F6F0'}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;
+    return blok(104, 120, 52, false) + blok(176, 132, 46, true) + blok(150, 92, 44, false) + `<g fill="#F09722">${[[96,172],[260,162],[110,182]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>`;
+  }
+  function geitrol() {
+    let as = ''; for (let i = 0; i < 30; i++) as += `<circle cx="${92 + (i * 31) % 130}" cy="${96 + (i * 17) % 44}" r="${1.4 + (i % 3) * .5}" fill="${i % 3 ? '#3b3b3b' : '#4FA33A'}"/>`;
+    return `<path d="M88 92 L210 92 A18 30 0 0 1 210 152 L88 152 Z" fill="#F7F5EF" stroke="${O}" stroke-width="${SW}"/>
+      <ellipse cx="88" cy="122" rx="18" ry="30" fill="#FFFFFF" stroke="${O}" stroke-width="${SW}"/>${as}
+      <path d="M236 108 l28 0 a8 22 0 0 1 0 44 l-28 0 a8 22 0 0 1 0 -44z" fill="#F7F5EF" stroke="${O}" stroke-width="${SW}"/>
+      <ellipse cx="236" cy="130" rx="8" ry="22" fill="#FFFFFF" stroke="${O}" stroke-width="3"/>
+      <path d="M100 100 L196 100" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M214 74 q10 -22 30 -20 q-6 18 -30 20z" fill="#4FA33A" stroke="${O}" stroke-width="3"/>`;
+  }
+
+  const CFG = {
+    ricotta: { f: kom, kaas: '#FBF8EF', tex: 'grain' },
+    paneer: { f: blokken, soort: 'paneer' },
+    kwark: { f: kom, kaas: '#FFFFFF', tex: 'swirl' },
+    roomkaas: { f: kom, kaas: '#FFFDF6', tex: 'mes' },
+    mascarpone: { f: kom, kaas: '#FFF4D6', tex: 'swirl', accent: '#F7C71E' },
+    cottage: { f: kom, kaas: '#FBFAF4', tex: 'korrel' },
+    geitvers: { f: geitrol },
+    mozzarella: { f: mozzarella },
+    halloumi: { f: blokken, soort: 'halloumi' },
+    feta: { f: blokken, soort: 'feta' },
+    brie: { f: witkorst, pasta: '#F6E3A6' },
+    camembert: { f: witkorst, pasta: '#F3D98F', klein: true },
+    blauw: { f: wiel, korst: '#C9B994', pasta: '#F3EEDC', aders: '#3E5E95', motief: 'vlek' },
+    gouda: { f: wiel, korst: '#F7C71E', pasta: '#FBE28A', gaten: [[176, 162, 4], [214, 156, 3], [240, 166, 4], [196, 174, 3]], gatKleur: '#E2B53E' },
+    edammer: { f: bol, korst: '#D8231F', pasta: '#FBE59A' },
+    maasdammer: { f: wiel, korst: '#F2D46B', pasta: '#FCE7A4', gaten: [[180, 160, 9], [226, 154, 11], [252, 168, 6], [204, 176, 6]], gatKleur: '#E4BF52' },
+    geithard: { f: wiel, korst: '#EDE7D8', top: '#F4EFE3', pasta: '#FBF6E6', gaten: [[190, 166, 3], [236, 160, 3]], gatKleur: '#e2d8bd' },
+    havarti: { f: wiel, korst: '#F6E3A0', pasta: '#FBEFC4', gaten: [[170, 160, 3], [186, 172, 2.5], [206, 158, 3], [222, 170, 2.5], [244, 160, 3], [256, 150, 2]], gatKleur: '#E7CE7E', glans: true },
+    tomme: { f: wiel, korst: '#8C8478', top: '#9C9487', pasta: '#F4E7BD', motief: 'vlek', gaten: [[196, 164, 3], [238, 158, 2.5]], gatKleur: '#dcc78e' },
+    jack: { f: wiel, korst: '#F1E2B0', pasta: '#FAF0CF', gaten: [[206, 164, 2.5]], gatKleur: '#e3d29e' },
+    colby: { f: wiel, korst: '#E98A2B', pasta: '#F6A845', gaten: [[190, 164, 2.5], [236, 158, 2.5]], gatKleur: '#d97f22' },
+    cheddar: { f: wiel, korst: '#D9C08E', top: '#E3CC9C', pasta: '#F7B348', motief: 'doek' },
+    parmezaan: { f: wiel, korst: '#D9A441', top: '#E3B252', pasta: '#F6DE94', motief: 'stip', kristal: true },
+    alpen: { f: wiel, korst: '#9A6A3A', top: '#A9784A', pasta: '#F5D57E', gaten: [[200, 162, 4]], gatKleur: '#d9b25a' },
+    manchego: { f: wiel, korst: '#C9A26A', top: '#D6B27C', pasta: '#F7EBC8', motief: 'zigzag' },
+  };
+  return function (key) {
+    const c = CFG[key]; if (!c) return '';
+    const id = 'a' + (++uid);
+    return `<svg viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustratie">${achter(id)}${c.f(c, id)}</svg>`;
+  };
+})();
+
 'use strict';
 const $=id=>document.getElementById(id);
 const fmt=(v,d=1)=>Number.isFinite(v)?v.toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
@@ -811,7 +964,7 @@ function tekenLijst(){
   $('filters').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.c;tekenLijst();});
   const z=zoekterm.trim().toLowerCase();
   const items=Object.entries(KAZEN).filter(([k,K])=>(filter==='Alle'||K.cat===filter)&&(!z||(K.n+' '+K.kort+' '+K.cat).toLowerCase().includes(z)));
-  $('kaasgrid').innerHTML=items.length?items.map(([k,K])=>`<button class="kaaskaart" data-k="${k}"><span class="cat">${K.cat}</span><b>${esc(K.n)}</b><span class="kort">${esc(K.kort)}</span><span class="meta"><span>${esc(K.rijp)}</span>${niveau(K.niv)}</span></button>`).join(''):'<p class="leeg">Geen kaas gevonden.</p>';
+  $('kaasgrid').innerHTML=items.length?items.map(([k,K])=>`<button class="kaaskaart" data-k="${k}"><span class="kaasbeeld">${ART(k)}</span><span class="cat">${K.cat}</span><b>${esc(K.n)}</b><span class="kort">${esc(K.kort)}</span><span class="meta"><span>${esc(K.rijp)}</span>${niveau(K.niv)}</span></button>`).join(''):'<p class="leeg">Geen kaas gevonden.</p>';
   $('kaasgrid').querySelectorAll('.kaaskaart').forEach(b=>b.onclick=()=>{location.hash=b.dataset.k;});
 }
 
@@ -835,7 +988,7 @@ function tekenDos(){
 }
 function vul(){
   const K=KAZEN[st.soort];
-  $('rTitel').textContent=K.n; $('rKort').textContent=K.kort;
+  $('rBeeld').innerHTML=ART(st.soort); $('rTitel').textContent=K.n; $('rKort').textContent=K.kort;
   $('kg').value=st.kg; $('naam').value=st.naam; $('start').value=st.start;
   $('kDier').innerHTML=K.dieren.map(d=>`<button data-v="${d}" class="${d===st.dier?'aan':''}">${d==='room'?'Room':MELK[d].n.replace('melk','')}</button>`).join('');
   $('kDier').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.dier=b.dataset.v;vul();});
