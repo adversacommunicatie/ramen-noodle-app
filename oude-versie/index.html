@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Noodle Recipe Generator</title>
+  <meta name="description" content="Ramen noodle recept generator: hydratatie, aantal porties en portiegrootte in; volledige noodle-recept output." />
+
+  <link rel="stylesheet/less" type="text/css" href="styles.less" />
+  <script src="https://cdn.jsdelivr.net/npm/less@4.2.0"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="brandHeader">
+      <div class="brandLeft">
+        <img class="brandLogo" src="assets/logo-nv-an.svg" alt="Logo" />
+        <div class="brandText">
+          <div class="brandKicker">Ramen noodles</div>
+          <h1 class="brandTitle">Recept generator</h1>
+        </div>
+      </div>
+      <div class="brandRight">
+        <span class="brandBadge">Noodles-only</span>
+      </div>
+    </header>
+
+    <p class="sub">Vul hydratatie, aantal porties en portiegrootte in. De rest rolt eruit als recept.</p>
+
+    <div class="grid">
+      <div class="card">
+        <label for="hydration">Hydratatie (%)</label>
+        <input id="hydration" type="number" min="25" max="55" step="0.1" value="38" />
+        <div class="hint">Typisch ramen: 30–45%. Lager = stijver deeg.</div>
+      </div>
+
+      <div class="card">
+        <label for="servings">Aantal porties</label>
+        <input id="servings" type="number" min="1" max="30" step="1" value="4" />
+        <div class="hint">Aantal kommen/noodlenesten.</div>
+      </div>
+
+      <div class="card">
+        <label for="portion">Portiegrootte (g verse noodles)</label>
+        <input id="portion" type="number" min="60" max="250" step="1" value="130" />
+        <div class="hint">Gangbaar: 110–140 g per persoon.</div>
+      </div>
+    </div>
+
+    <div class="card section">
+      <div class="row">
+        <div class="pill">
+          <strong>Zout %</strong>
+          <input id="saltPct" type="number" min="0" max="5" step="0.1" value="1.5" />
+          <span class="muted">op bloem</span>
+        </div>
+
+        <div class="pill">
+          <strong>Alkaline %</strong>
+          <input id="alkPct" type="number" min="0" max="3" step="0.1" value="1.0" />
+          <span class="muted">Na₂CO₃ eq. op bloem</span>
+        </div>
+
+        <div class="pill">
+          <label class="inlineLabel">
+            <input id="showAdvanced" type="checkbox" checked />
+            Toon aannames
+          </label>
+        </div>
+      </div>
+
+      <div id="assumptions" class="hint assumptions">
+        Aannames: zout en alkaline worden als bakers % berekend t.o.v. totale bloem. Totale deegmassa = bloem + water + zout + alkaline.
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="copyBtn" type="button">Kopieer recept</button>
+        <button id="resetBtn" type="button">Reset defaults</button>
+      </div>
+
+      <div id="warnings" class="warn" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+      <label>Recept</label>
+      <pre id="output">—</pre>
+    </div>
+
+    <footer class="footnote muted">
+      Noot: dit is een reken-tool. Alkaline (Na₂CO₃) is krachtig; houd je aan je gekozen % en weeg nauwkeurig.
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
