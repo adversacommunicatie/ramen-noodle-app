@@ -270,6 +270,28 @@ input[type=time]{background:var(--zwart);border:1px solid var(--lijn);padding:9p
 #lijstView main,#receptView main{display:grid}
 #lijstView main{grid-template-columns:1fr}
 .verborgen{display:none!important}
+#wekker{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#121214;border-top:3px solid transparent;border-image:var(--vuur) 1;box-shadow:0 -10px 30px rgba(0,0,0,.6);padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
+#wekker .wk-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#wekker .wk-info{flex:1;min-width:220px}
+#wekker small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--oranje);font-weight:800}
+#wekker b{display:block;color:var(--wit);font-weight:400;font-size:15px;line-height:1.3}
+#wekker .wk-volg{font-size:13px;color:var(--grijs)}
+#wekker .wk-tel{font-weight:800;font-size:30px;color:var(--geel);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#wekker .wk-knoppen{display:flex;gap:8px;flex-wrap:wrap}
+#wekker .wk-knoppen .knop{padding:9px 12px;font-size:12px}
+body.wk-aan{padding-bottom:150px}
+body.wk-aan .toast{bottom:180px}
+@media (max-width:620px){#wekker{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}#wekker .wk-in{gap:8px}#wekker .wk-tel{font-size:24px}#wekker .wk-knoppen{width:100%;flex-wrap:nowrap}#wekker .wk-knoppen .knop{flex:1;justify-content:center;padding:9px 4px;font-size:11px;letter-spacing:.04em}}
+#alarm{position:fixed;inset:0;z-index:60;background:rgba(8,8,10,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+#alarm .al-doos{max-width:520px;width:100%;background:var(--antraciet);border-top:4px solid transparent;border-image:var(--vuur) 1;padding:28px 26px;text-align:center;animation:puls 1s ease-in-out infinite alternate}
+@keyframes puls{from{box-shadow:0 0 0 0 rgba(240,151,34,.2)}to{box-shadow:0 0 60px 10px rgba(229,36,31,.45)}}
+#alarm small{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--oranje);font-weight:800}
+#alarm h2{justify-content:center;font-size:24px;margin:10px 0 8px;color:var(--geel);letter-spacing:.06em;text-transform:none}
+#alarm p{margin:0 0 20px;color:var(--licht)}
+#alarm .knop{font-size:15px;padding:14px 28px}
+.schema li.nu{background:#1a1206;box-shadow:inset 3px 0 0 var(--oranje);padding-left:10px}
+.schema li.klaar{opacity:.45}
+@media (prefers-reduced-motion:reduce){#alarm .al-doos{animation:none}}
 </style>
 
 <header>
@@ -341,6 +363,11 @@ input[type=time]{background:var(--zwart);border:1px solid var(--lijn);padding:9p
       <h2>Werkwijze &amp; tijdschema <button class="info-knop" data-info="i-tijd" aria-label="Uitleg tijdschema">i</button></h2>
       <div class="info" id="i-tijd">De tijden zijn richtlijnen. Kijk vooral naar de wrongel zelf: bij een <b>schone breuk</b> splijt de wrongel strak open als je er een mes schuin in steekt en optilt, met heldere, groengele wei in de spleet. Alles wat met de melk in aanraking komt, moet schoon en ontsmet zijn.</div>
       <label class="veld" style="max-width:200px;margin-bottom:8px"><span>Starttijd dag 1</span><input type="time" id="start"></label>
+      <div class="acties" style="margin:4px 0 14px">
+        <button class="knop" id="btnWekker">Start bereiding + wekker</button>
+        <button class="knop ghost" id="btnAgenda">Zet in agenda</button>
+      </div>
+      <p class="hint" style="margin-top:0">De wekker werkt zolang de app open is; het scherm blijft dan aan. Zet de stappen ook in je agenda, dan krijg je meldingen als de app dicht is (handig voor de nacht).</p>
       <ul class="schema" id="schema"></ul>
     </section>
   </div>
@@ -367,11 +394,26 @@ input[type=time]{background:var(--zwart);border:1px solid var(--lijn);padding:9p
 
 <footer>
   <div class="copyright">© <span id="jaar">2026</span> Nieuw Vuur · Alle rechten voorbehouden</div>
-  Kaas Recepten Creator <span style="opacity:.6">(versie 2.0)</span> · een uitgave van <a href="https://www.adversa.nl" target="_blank" rel="noopener">Adversa Nieuw Vuur</a> · Ook van Nieuw Vuur: <a href="../">Ramen Noedel Calculator</a><br>
+  Kaas Recepten Creator <span style="opacity:.6">(versie 2.1)</span> · een uitgave van <a href="https://www.adversa.nl" target="_blank" rel="noopener">Adversa Nieuw Vuur</a> · Ook van Nieuw Vuur: <a href="../">Ramen Noedel Calculator</a><br>
   Doseringen, tijden en opbrengsten zijn richtlijnen voor thuisgebruik; volg bij twijfel de verpakking van je zuursel en stremsel.
 </footer>
 
 <div class="toast" id="toast"></div>
+<div id="wekker" class="verborgen" role="status">
+  <div class="wk-in">
+    <div class="wk-info"><small id="wkFase"></small><b id="wkNu"></b><span class="wk-volg" id="wkVolg"></span></div>
+    <div class="wk-tel" id="wkTel">--:--</div>
+    <div class="wk-knoppen">
+      <button class="knop ghost" id="wkPlus" title="Huidige stap 5 minuten verlengen">+5 min</button>
+      <button class="knop" id="wkNext" title="Huidige stap is klaar, ga nu naar de volgende">Volgende stap</button>
+      <button class="knop ghost" id="wkOpen">Recept</button>
+      <button class="knop ghost" id="wkStop">Stop</button>
+    </div>
+  </div>
+</div>
+<div id="alarm" class="verborgen" role="alertdialog" aria-labelledby="alTitel">
+  <div class="al-doos"><small id="alKop">Volgende fase</small><h2 id="alTitel"></h2><p id="alTekst"></p><button class="knop" id="alOk">OK, begrepen</button></div>
+</div>
 <div id="printblad" aria-hidden="true"></div>
 
 <script>
@@ -820,6 +862,7 @@ function bereken(){
   let w='';
   if(st.beh==='rauw'&&st.dier!=='room') w+='<div class="waarsch">Rauwe melk: werk extra schoon en gebruik verse melk van een betrouwbare bron. Afgeraden voor zwangeren, jonge kinderen en mensen met een verminderde weerstand.</div>';
   $('melkWaarsch').innerHTML=w;
+  if(typeof markeer==='function') markeer();
   try{localStorage.setItem(OPSLAG+'-huidig',JSON.stringify(st))}catch(e){}
 }
 
@@ -897,6 +940,108 @@ window.addEventListener('beforeprint',maakPrintblad);
 $('btnPrint').onclick=()=>{ if(!st){melding('Kies eerst een kaas');return;} maakPrintblad();const oud=document.title;document.title=(st.naam?st.naam+' – ':'')+KAZEN[st.soort].n+' recept';try{window.print();}catch(e){melding('Printen lukt hier niet');}setTimeout(()=>document.title=oud,1000);};
 $('btnPrintKop').onclick=()=>$('btnPrint').click();
 $('jaar').textContent=Math.max(2026,new Date().getFullYear());
+/* ---------- wekker ---------- */
+const WK='adversa-kaas-wekker';
+let wk=null, wkLock=null, audioCtx=null, piepTimer=null;
+try{wk=JSON.parse(localStorage.getItem(WK));}catch(e){wk=null;}
+const wkBewaar=()=>{try{wk?localStorage.setItem(WK,JSON.stringify(wk)):localStorage.removeItem(WK);}catch(e){}};
+const kale=s=>String(s||'').replace(/<[^>]+>/g,'');
+const hhmm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+function plan(state,startTs){
+  const S=stappen(state,reken(state)); let t=startTs, fase=''; const out=[];
+  S.forEach((s,i)=>{ if(s.f){fase=s.f;return;} if(s.dag) return;
+    const begin=t;
+    if(s.tot){const d=new Date(t);d.setDate(d.getDate()+1);const [h,m]=s.tot.split(':').map(Number);d.setHours(h,m,0,0);t=d.getTime();} else t+=s.m*60000;
+    out.push({i,t:kale(s.t),x:kale(s.x),fase:kale(fase),begin,eind:t}); });
+  return out;
+}
+function startTsVanState(){const [h,m]=(st.start||'09:00').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.getTime();}
+function audioAan(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume&&audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(); g.gain.value=0.0001; o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.05);}catch(e){}
+}
+function piep(){
+  if(!audioCtx) return;
+  try{ const n=audioCtx.currentTime;
+    [0,0.25,0.5].forEach((d,j)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=j===2?1320:880;
+      g.gain.setValueAtTime(0.0001,n+d);g.gain.exponentialRampToValueAtTime(0.35,n+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,n+d+0.2);
+      o.connect(g).connect(audioCtx.destination);o.start(n+d);o.stop(n+d+0.22);});
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300]);}catch(e){}
+}
+async function schermAan(){ try{ if(wk&&'wakeLock' in navigator&&!wkLock){ wkLock=await navigator.wakeLock.request('screen'); wkLock.addEventListener('release',()=>{wkLock=null;}); } }catch(e){} }
+function alarm(kop,titel,tekst){
+  $('alKop').textContent=kop; $('alTitel').textContent=titel; $('alTekst').textContent=tekst;
+  $('alarm').classList.remove('verborgen');
+  clearInterval(piepTimer); piep(); let n=0; piepTimer=setInterval(()=>{ if(++n>40){clearInterval(piepTimer);} else piep(); },1500);
+}
+$('alOk').onclick=()=>{ clearInterval(piepTimer); $('alarm').classList.add('verborgen'); };
+function wkStart(){
+  if(!st) return;
+  audioAan();
+  const nu=new Date(); st.start=hhmm(nu.getTime()); $('start').value=st.start; bereken();
+  wk={soort:st.soort,naam:st.naam||KAZEN[st.soort].n,state:kopie(st),stappen:plan(st,nu.getTime()),idx:0};
+  wkBewaar(); schermAan(); wkTick();
+  melding('Wekker gestart');
+}
+function wkTick(){
+  const bar=$('wekker');
+  if(!wk){ bar.classList.add('verborgen'); document.body.classList.remove('wk-aan'); markeer(); return; }
+  bar.classList.remove('verborgen'); document.body.classList.add('wk-aan');
+  const nu=Date.now(), S=wk.stappen, laatste=S[S.length-1];
+  let idx=0; S.forEach((s,i)=>{ if(s.begin<=nu) idx=i; });
+  if(nu>=laatste.eind){
+    if(!wk.klaar){ wk.klaar=true; wkBewaar(); alarm('Klaar','Alle getimede stappen zijn afgerond','Ga verder met de volgende fase in het recept (drogen, rijpen…).'); }
+    $('wkFase').textContent=wk.naam; $('wkNu').textContent='Alle getimede stappen zijn klaar'; $('wkVolg').textContent='Zie het recept voor drogen en rijpen.'; $('wkTel').textContent='✓';
+    $('wkNext').disabled=true; $('wkPlus').disabled=true; markeer(); return;
+  }
+  $('wkNext').disabled=false; $('wkPlus').disabled=false;
+  if(idx>wk.idx){ const gemist=idx-wk.idx-1; wk.idx=idx; wkBewaar();
+    alarm(S[idx].fase||'Volgende fase',S[idx].t,(gemist>0?`Let op: ${gemist} stap(pen) zijn ondertussen voorbijgegaan. `:'')+S[idx].x); }
+  const cur=S[idx], rest=Math.max(0,Math.round((cur.eind-nu)/1000));
+  const h=Math.floor(rest/3600), m=Math.floor(rest%3600/60), s=rest%60;
+  $('wkFase').textContent=`${wk.naam} · stap ${idx+1} van ${S.length}`;
+  $('wkNu').textContent=cur.t;
+  const volg=S[idx+1];
+  $('wkVolg').textContent=volg?`Daarna: ${volg.t} (om ${hhmm(volg.begin)})`:'Laatste getimede stap';
+  $('wkTel').textContent=(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0');
+  markeer();
+}
+function markeer(){
+  document.querySelectorAll('#schema li').forEach(li=>li.classList.remove('nu','klaar'));
+  if(!wk||!st||st.soort!==wk.soort) return;
+  const lis=[...document.querySelectorAll('#schema li')];
+  wk.stappen.forEach((s,i)=>{const li=lis[s.i]; if(!li) return; if(i<wk.idx||wk.klaar) li.classList.add('klaar'); else if(i===wk.idx) li.classList.add('nu');});
+}
+function verschuif(vanaf,ms){ wk.stappen.forEach((s,i)=>{ if(i>vanaf){s.begin+=ms;s.eind+=ms;} else if(i===vanaf){s.eind+=ms;} }); wkBewaar(); }
+$('wkPlus').onclick=()=>{ if(!wk) return; verschuif(wk.idx,5*60000); wkTick(); melding('Stap verlengd met 5 minuten'); };
+$('wkNext').onclick=()=>{ if(!wk) return; const v=wk.stappen[wk.idx+1]; if(!v) return; const d=Date.now()-v.begin; verschuif(wk.idx,d); wk.idx++; wkBewaar(); wkTick(); melding('Door naar: '+v.t); };
+$('wkStop').onclick=()=>{ const b=$('wkStop'); if(b.dataset.zeker){ wk=null; wkBewaar(); try{wkLock&&wkLock.release();}catch(e){} delete b.dataset.zeker; b.textContent='Stop'; wkTick(); melding('Wekker gestopt'); } else { b.dataset.zeker='1'; b.textContent='Zeker?'; setTimeout(()=>{delete b.dataset.zeker;b.textContent='Stop';},3000); } };
+$('wkOpen').onclick=()=>{ if(!wk) return; if(location.hash==='#'+wk.soort){ scrollTo({top:document.getElementById('schema').getBoundingClientRect().top+scrollY-90,behavior:'smooth'}); } else { pending=Object.assign(standaard(wk.soort),kopie(wk.state)); location.hash=wk.soort; } };
+$('btnWekker').onclick=()=>{ if(wk&&!wk.klaar){ melding('Er loopt al een wekker; stop die eerst'); return; } wkStart(); };
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ schermAan(); wkTick(); } });
+setInterval(wkTick,1000);
+
+/* ---------- agenda (.ics) ---------- */
+function icsTijd(ts){const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;}
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+$('btnAgenda').onclick=()=>{
+  if(!st) return;
+  const lijst=(wk&&wk.soort===st.soort&&!wk.klaar)?wk.stappen:plan(st,startTsVanState());
+  const naam=st.naam||KAZEN[st.soort].n, stamp=icsTijd(Date.now());
+  let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Nieuw Vuur//Kaas Recepten Creator//NL\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n';
+  lijst.forEach((s,i)=>{
+    ics+=`BEGIN:VEVENT\r\nUID:kaas-${Date.now()}-${i}@nieuwvuur\r\nDTSTAMP:${stamp}\r\nDTSTART:${icsTijd(s.begin)}\r\nDTEND:${icsTijd(Math.max(s.eind,s.begin+60000))}\r\nSUMMARY:${icsEsc(naam+': '+s.t)}\r\nDESCRIPTION:${icsEsc((s.fase?s.fase+' – ':'')+s.x)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${icsEsc(s.t)}\r\nTRIGGER:PT0M\r\nEND:VALARM\r\nEND:VEVENT\r\n`;
+  });
+  ics+='END:VCALENDAR\r\n';
+  try{
+    const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=(naam.replace(/[^\w\- ]+/g,'').trim()||'kaas')+'-schema.ics'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    melding(`${lijst.length} stappen klaargezet voor je agenda`);
+  }catch(e){ melding('Agenda-bestand maken lukt hier niet'); }
+};
 route();
 </script>
 </body>
