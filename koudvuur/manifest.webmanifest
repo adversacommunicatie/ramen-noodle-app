@@ -1,0 +1,23 @@
+{
+ "name": "Koud Vuur",
+ "short_name": "Koud Vuur",
+ "description": "IJsrecepten voor de Gelato Expert",
+ "lang": "nl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#08080A",
+ "theme_color": "#08080A",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
