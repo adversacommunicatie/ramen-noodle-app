@@ -191,8 +191,9 @@ textarea::placeholder{color:var(--grijs)}
 #dosis,#dosisS{width:90px;min-height:44px;background:var(--diep);border:1px solid var(--lijn);padding:6px 10px;color:var(--wit);font-weight:800}
 </style>
 <div class="breed"><div class="pagkop"><h1>Mijn voorraad</h1><p>Vink aan wat je in huis hebt. Elk recept met additieven rekent dan met jouw potjes.</p></div>
-<div class="vr" id="vr"></div>
-<div class="vr" style="margin-top:12px"><label><input type="checkbox" id="compleet"><span><b>Dit is alles wat ik heb</b><small>Aangevinkt: de app vervangt wat ontbreekt. Uit: de app rekent met de standaardmix en jouw stabilisator.</small></span></label></div>
+<h2 style="margin:0 0 12px">Additieven</h2><div class="vr" id="vr"></div>
+<h2 style="margin:28px 0 12px">Smaakmakers</h2><div class="vr" id="vr2"></div>
+<div class="vr" style="margin-top:28px"><label><input type="checkbox" id="compleet"><span><b>Dit is alles wat ik heb</b><small>Aangevinkt: de app vervangt additieven die ontbreken. Uit: de app rekent met de standaardmix en jouw stabilisator.</small></span></label></div>
 <div id="dosisvak" hidden><b style="flex-basis:100%">Dosering kant en klare stabilisator, in gram per kilo mix</b><label for="dosis">Roomijs</label><input id="dosis" type="number" min="0.5" max="60" step="0.5" inputmode="decimal"><label for="dosisS">Sorbet</label><input id="dosisS" type="number" min="0.5" max="60" step="0.5" inputmode="decimal"></div>
 <p class="zacht" id="vr-stand" aria-live="polite"></p></div>
 </section>
@@ -360,6 +361,7 @@ const RECEPTEN=[
 ];
 /* Doel per soort: [min,max] */
 const DOEL={room:{vet:[5,16],suiker:[15,22],droog:[33,44],pac:[210,300]},sorbet:{vet:[0,9],suiker:[23,31],droog:[25,40],pac:[240,340]}};
+const SMAAK=[['cpasta','Cacaopasta (100% cacao)','Pure cacao zonder suiker. Vervangt in de recepten de pure chocolade, de app telt de suiker erbij.']];
 const van=(r,v)=>v==='basis'&&r.basis?r.basis:v==='puur'?r.puur:r.plus;
 /* Rekent een versie om naar jouw voorraad en hoeveelheid */
 function maakMix(r,versie,totaal,v){
@@ -387,6 +389,7 @@ function maakMix(r,versie,totaal,v){
       else if(alles)tips.push('Geen stabilisator in huis: weggelaten. Eet het ijs dan binnen een paar dagen.');
     }
   }
+  if(m.choc&&heeft.cpasta){const g=m.choc;plus('cpasta',g*.7);plus('suiker',g*.3);delete m.choc;tips.push('Pure chocolade is vervangen door jouw cacaopasta met wat extra suiker.')}
   if(versie==='basis')tips.push('Voeg geen stabilisator, dextrose of melkpoeder toe: die zitten al in het ijspoeder.');
   const som=Object.values(m).reduce((a,b)=>a+b,0),f=totaal/som,t={vet:0,suiker:0,droog:0,pac:0,pod:0};
   const lijst=Object.entries(m).filter(([,g])=>g>0).map(([k,g])=>{
@@ -398,7 +401,8 @@ function maakMix(r,versie,totaal,v){
 function allergie(r,versie){const m=van(r,versie);let s=r.xn?'n':'';for(const k in m)s+=((r.ing||{})[k]||ING[k]||[])[7]||'';
   if(r.id==='speculaas')s+='m';return s}
 /* Bereiding: per methode opgebouwd, zodat puur en met additieven elk hun eigen stappen hebben */
-function stappen(r,versie,mix){
+function stappen(r,versie,mix){const l=stappen0(r,versie,mix);return !r.stappenPlus&&mix.lijst.some(i=>i.k==='cpasta')?l.map(x=>({...x,s:x.s.replace(/gehakte chocolade/g,'gehakte cacaopasta')})):l}
+function stappen0(r,versie,mix){
   if(versie==='basis')return[...(r.voorBasis?[{s:r.voorBasis,m:20}]:[]),{s:'Klop het ijspoeder met een garde goed door de '+(r.voorBasis?'rest van de ':'')+'koude melk.'},...(r.smaak?[{s:'Voeg toe: '+r.smaak+'.'}]:[]),{s:'Klop de room lobbig en spatel die door de mix.'},{s:'Laat 10 minuten rijpen in de koelkast en zet intussen de koelunit van de Gelato Expert aan.',m:10},{s:'Giet de mix in de kom en kies programma '+r.p+'. Na 20 tot 25 minuten is het ijs klaar.',m:20},...(r.eind?[{s:'Voeg in de laatste 5 minuten toe: '+r.eind+'.',m:5}]:[]),{s:'Direct eten is het lekkerst. Bewaren? Schep het ijs in kleine, voorgekoelde bakjes.'}];
   const eig=versie==='plus'?r.stappenPlus:r.stappenPuur;if(eig)return eig.map(s=>typeof s==='string'?{s}:s);
   const pl=versie==='plus',m=pl?r.plus:r.puur,o=[],heeftGom=mix.lijst.some(l=>['lbg','guar','xan','carr','stab'].includes(l.k));
@@ -447,7 +451,7 @@ const nl=(n,d=0)=>n.toLocaleString('nl-NL',{maximumFractionDigits:d,minimumFract
 const gram=g=>g<10?nl(g,1):nl(Math.round(g));
 const lees=(k,s)=>{try{return JSON.parse(localStorage.getItem('koudvuur-'+k))??s}catch{return s}},schrijf=(k,w)=>{try{localStorage.setItem('koudvuur-'+k,JSON.stringify(w))}catch{}};
 let st={soort:'alle',versie:'puur',f:{},room:800,sorbet:900,...lees('stand',{})};
-let log=lees('log',{}),eigen=lees('eigen',{}),voor=lees('voorraad',{items:{kant:true,basis:true,glus:true},dosis:4,dosisS:5,compleet:true,info:{kant:'Special Ingredients Ice Cream Stabiliser, 100 g.',basis:'Patidess Basis voor vers ijs K&K, 240 g.'}}),db=null,huidig=null,klok=null,sample=null,afbreken=null;
+let log=lees('log',{}),eigen=lees('eigen',{}),voor=lees('voorraad',{items:{kant:true,basis:true,glus:true,cpasta:true},dosis:4,dosisS:5,compleet:true,info:{kant:'Special Ingredients Ice Cream Stabiliser, 100 g.',basis:'Patidess Basis voor vers ijs K&K, 240 g.',cpasta:'Mindo Pasta de Cacao, Ecuador. Houdbaar tot 20 juni 2027.'}}),db=null,huidig=null,cp=(voor.items&&!('cpasta'in voor.items)&&(voor={...voor,items:{...voor.items,cpasta:true},info:{...voor.info,cpasta:'Mindo Pasta de Cacao, Ecuador. Houdbaar tot 20 juni 2027.'}})),klok=null,sample=null,afbreken=null;
 const af={ing:{},stap:{}},wacht={};
 const bewaar=()=>schrijf('stand',st);
 /* opslag: eerst op dit apparaat, daarna in de database van de app (als die er is) */
@@ -513,7 +517,7 @@ function tekenOordeel(){const l=log[huidig.id]||{};$('r-fav').textContent=l.fav?
   $('r-ster').innerHTML=[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${(l.ster||0)>=i?'aan':''}" aria-label="${i} van 5 sterren" aria-pressed="${l.ster===i}">★</button>`).join('')}
 async function zetLog(id,w){log[id]={fav:false,ster:0,note:'',...log[id],...w};schrijf('log',log);if(huidig?.id===id)tekenOordeel();const ok=await zet('logboek/'+id,log[id]);$('r-opsl').textContent=ok?'Opgeslagen':'Opgeslagen op dit apparaat'}
 function tekenVoorraad(){
-  $('vr').innerHTML=VOORRAAD.map(([k,n,d])=>`<label><input type="checkbox" id="v-${k}" data-k="${k}"${voor.items?.[k]?' checked':''}><span><b>${n}</b><small>${d}</small>${voor.info?.[k]?`<small style="display:block;margin-top:6px;color:var(--ijs)">${esc(voor.info[k])}</small>`:''}</span></label>`).join('');$('compleet').checked=voor.compleet===true;
+  const lijst=l=>l.map(([k,n,d])=>`<label><input type="checkbox" id="v-${k}" data-k="${k}"${voor.items?.[k]?' checked':''}><span><b>${n}</b><small>${d}</small>${voor.info?.[k]?`<small style="display:block;margin-top:6px;color:var(--ijs)">${esc(voor.info[k])}</small>`:''}</span></label>`).join('');$('vr').innerHTML=lijst(VOORRAAD);$('vr2').innerHTML=lijst(SMAAK);$('compleet').checked=voor.compleet===true;
   $('dosisvak').hidden=!voor.items?.kant;if(document.activeElement!==$('dosis'))$('dosis').value=voor.dosis||4;if(document.activeElement!==$('dosisS'))$('dosisS').value=voor.dosisS||5}
 async function zetVoorraad(){schrijf('voorraad',voor);$('dosisvak').hidden=!voor.items.kant;const ok=await zet('app/voorraad',voor);$('vr-stand').textContent=ok?'Voorraad opgeslagen.':'Voorraad opgeslagen op dit apparaat.'}
 
@@ -538,7 +542,7 @@ $('r-ster').onclick=e=>{const s=+e.target.dataset.s;if(s)zetLog(huidig.id,{ster:
 let noteT;$('r-note').oninput=e=>{const id=huidig.id,w=e.target.value;log[id]={...log[id],note:w};schrijf('log',log);clearTimeout(noteT);noteT=setTimeout(()=>zetLog(id,{note:w}),800)};
 $('r-kopie').onclick=async()=>{const t=huidig.n+' ('+({plus:'met additieven',puur:'puur',basis:'met ijspoeder'})[ver(huidig)]+', '+nl(st[huidig.t])+' g)\n'+mix.lijst.map(i=>gram(i.g)+' g '+i.n).concat(mix.x.map(e=>(e.g?gram(e.g)+' g ':'')+e.n+(e.w?', '+e.w:''))).join('\n');try{await navigator.clipboard.writeText(t);toast('Lijst gekopieerd')}catch{toast('Kopiëren lukt hier niet')}};
 let wegT;$('r-weg').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.zeker){b.dataset.zeker=1;b.textContent='Tik nog eens om te verwijderen';wegT=setTimeout(()=>{delete b.dataset.zeker;b.textContent='Recept verwijderen'},4000);return}clearTimeout(wegT);delete b.dataset.zeker;b.textContent='Recept verwijderen';const id=huidig.id;delete eigen[id];schrijf('eigen',eigen);location.hash='recepten';await zet('recepten/'+id,null)};
-$('vr').onchange=e=>{voor={...voor,items:{...voor.items,[e.target.dataset.k]:e.target.checked}};zetVoorraad()};
+$('vr').onchange=$('vr2').onchange=e=>{voor={...voor,items:{...voor.items,[e.target.dataset.k]:e.target.checked}};zetVoorraad()};
 for(const[k,d]of[['dosis',4],['dosisS',5]])$(k).onchange=e=>{const n=parseFloat(e.target.value);if(n>0&&n<=60){voor={...voor,[k]:n};zetVoorraad()}else e.target.value=voor[k]||d};
 $('compleet').onchange=e=>{voor={...voor,compleet:e.target.checked};zetVoorraad()};
 
