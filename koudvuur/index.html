@@ -368,11 +368,11 @@ function maakMix(r,versie,totaal,v){
   const plus=(k,g)=>{m[k]=(m[k]||0)+g};
   if(versie==='plus'){
     const som=Object.values(m).reduce((a,b)=>a+b,0),kg=som/1000;
+    if(m.glu&&heeft.glus&&!heeft.glu){const g=m.glu*1.19,vocht=g-m.glu;plus('glus',g);const w=['water','melk'].find(k=>m[k]>vocht);if(w)m[w]-=vocht;delete m.glu;tips.push('Glucosepoeder is omgerekend naar jouw glucosestroop. Weeg de stroop direct in de pan af, dat plakt het minst.')}
     if(alles){
       if(m.dex&&!heeft.dex){plus('suiker',m.dex);delete m.dex;tips.push('Geen dextrose in huis: vervangen door kristalsuiker. Het ijs wordt iets zoeter en harder.')}
       if(m.glu&&!heeft.glu){
-        if(heeft.glus){const g=m.glu*1.19,vocht=g-m.glu;plus('glus',g);const w=['water','melk'].find(k=>m[k]>vocht);if(w)m[w]-=vocht;tips.push('Glucosepoeder omgerekend naar glucosestroop.')}
-        else{plus('suiker',m.glu*.5);tips.push('Geen glucose in huis: de helft vervangen door kristalsuiker. De structuur wordt iets minder zacht.')}
+        {plus('suiker',m.glu*.5);tips.push('Geen glucose in huis: de helft vervangen door kristalsuiker. De structuur wordt iets minder zacht.')}
         delete m.glu}
       if(m.mmp&&!heeft.mmp){delete m.mmp;tips.push('Geen magere melkpoeder in huis: weggelaten. Het ijs wordt iets minder romig.')}
     }
@@ -402,10 +402,10 @@ function stappen(r,versie,mix){
   if(versie==='basis')return[...(r.voorBasis?[{s:r.voorBasis,m:20}]:[]),{s:'Klop het ijspoeder met een garde goed door de '+(r.voorBasis?'rest van de ':'')+'koude melk.'},...(r.smaak?[{s:'Voeg toe: '+r.smaak+'.'}]:[]),{s:'Klop de room lobbig en spatel die door de mix.'},{s:'Laat 10 minuten rijpen in de koelkast en zet intussen de koelunit van de Gelato Expert aan.',m:10},{s:'Giet de mix in de kom en kies programma '+r.p+'. Na 20 tot 25 minuten is het ijs klaar.',m:20},...(r.eind?[{s:'Voeg in de laatste 5 minuten toe: '+r.eind+'.',m:5}]:[]),{s:'Direct eten is het lekkerst. Bewaren? Schep het ijs in kleine, voorgekoelde bakjes.'}];
   const eig=versie==='plus'?r.stappenPlus:r.stappenPuur;if(eig)return eig.map(s=>typeof s==='string'?{s}:s);
   const pl=versie==='plus',m=pl?r.plus:r.puur,o=[],heeftGom=mix.lijst.some(l=>['lbg','guar','xan','carr','stab'].includes(l.k));
-  const droog='Meng alle droge ingrediënten ('+['suikers'].concat(m.mmp?['melkpoeder']:[],heeftGom?['stabilisator']:[]).join(', ').replace(/, ([^,]*)$/,' en $1')+') goed door elkaar.'+(heeftGom?' Zo krijg je geen klontjes.':'');
+  const droog='Meng alle droge ingrediënten ('+['suikers'].concat(m.mmp?['melkpoeder']:[],heeftGom?['stabilisator']:[]).join(', ').replace(/, ([^,]*)$/,' en $1')+') goed door elkaar.'+(heeftGom?' Zo krijg je geen klontjes.':'')+(mix.lijst.some(l=>l.k==='glus')?' De glucosestroop hoort hier niet bij, die gaat straks in de pan.':'');
   const koel={s:'Zet de basis afgedekt in de koelkast, minstens 4 uur en liefst een nacht. Rijpen maakt het ijs romiger.'};
   if(r.t==='sorbet'){
-    if(pl){o.push({s:droog});o.push({s:'Verwarm het water'+(m.water<110?' met een flinke scheut van het sap of de puree':'')+' tot ongeveer 40 °C en klop de droge mix erdoor'+(r.warmS?', samen met '+r.warmS:'')+'.'});o.push({s:'Verwarm door tot 85 °C en houd dat 1 minuut vast. Dan bindt de stabilisator goed.',m:1})}
+    if(pl){o.push({s:droog});o.push({s:'Verwarm het water'+(m.water<110?' met een flinke scheut van het sap of de puree':'')+' tot ongeveer 40 °C en klop de droge mix'+(mix.lijst.some(l=>l.k==='glus')?' en de glucosestroop':'')+' erdoor'+(r.warmS?', samen met '+r.warmS:'')+'.'});o.push({s:'Verwarm door tot 85 °C en houd dat 1 minuut vast. Dan bindt de stabilisator goed.',m:1})}
     else o.push({s:'Breng het water met de suiker'+(r.warmS?' en '+r.warmS:'')+(r.warmS?'. Verwarm':' aan de kook. Roer')+' tot de suiker helemaal is opgelost.'});
     if(!pl&&r.warmS)o[o.length-1]={s:'Breng het water'+(m.water<80?' met een scheut van het sap':'')+' en de suiker aan de kook en roer tot alles is opgelost. Voeg toe: '+r.warmS+'.'};
     if(r.trek)o.push({s:r.trek});
@@ -421,7 +421,7 @@ function stappen(r,versie,mix){
     if(r.voor)o.push({s:r.voor});
     if(pl)o.push({s:r.voor?droog.replace('alle droge','de overige droge'):droog});
     if(r.warm)o.push({s:'Verwarm '+vocht+' tot het net dampt, met '+r.warm+'.'});
-    if(pl)o.push({s:(r.warm||r.voor?'Laat afkoelen tot ongeveer 40 °C en klop de droge mix erdoor.':'Verwarm '+vocht+' tot ongeveer 40 °C en klop de droge mix erdoor.')});
+    if(pl)o.push({s:(r.warm||r.voor?'Laat afkoelen tot ongeveer 40 °C en klop de droge mix'+(mix.lijst.some(l=>l.k==='glus')?' en de glucosestroop':'')+' erdoor.':'Verwarm '+vocht+' tot ongeveer 40 °C en klop de droge mix'+(mix.lijst.some(l=>l.k==='glus')?' en de glucosestroop':'')+' erdoor.')});
     else if(!r.warm&&!r.voor)o.push({s:'Verwarm '+vocht+(m.ei?' tot het net dampt.':' met de suiker tot alles is opgelost en het net dampt.')});
     if(m.ei){o.push({s:'Klop de eidooiers los'+(pl?'':(r.voor?' met de rest van de suiker':' met de suiker'))+' en giet er al kloppend een scheut warme melk bij. Doe alles terug in de pan.'});
       o.push({s:'Verwarm zachtjes al roerend tot 82 à 84 °C. Gebruik een thermometer: boven 85 °C schift het ei.'})}
@@ -447,7 +447,7 @@ const nl=(n,d=0)=>n.toLocaleString('nl-NL',{maximumFractionDigits:d,minimumFract
 const gram=g=>g<10?nl(g,1):nl(Math.round(g));
 const lees=(k,s)=>{try{return JSON.parse(localStorage.getItem('koudvuur-'+k))??s}catch{return s}},schrijf=(k,w)=>{try{localStorage.setItem('koudvuur-'+k,JSON.stringify(w))}catch{}};
 let st={soort:'alle',versie:'puur',f:{},room:800,sorbet:900,...lees('stand',{})};
-let log=lees('log',{}),eigen=lees('eigen',{}),voor=lees('voorraad',{items:{kant:true,basis:true},dosis:4,dosisS:5,compleet:false,info:{kant:'Special Ingredients Ice Cream Stabiliser, 100 g.',basis:'Patidess Basis voor vers ijs K&K, 240 g.'}}),db=null,huidig=null,klok=null,sample=null,afbreken=null;
+let log=lees('log',{}),eigen=lees('eigen',{}),voor=lees('voorraad',{items:{kant:true,basis:true,glus:true},dosis:4,dosisS:5,compleet:false,info:{kant:'Special Ingredients Ice Cream Stabiliser, 100 g.',basis:'Patidess Basis voor vers ijs K&K, 240 g.'}}),db=null,huidig=null,klok=null,sample=null,afbreken=null;
 const af={ing:{},stap:{}},wacht={};
 const bewaar=()=>schrijf('stand',st);
 /* opslag: eerst op dit apparaat, daarna in de database van de app (als die er is) */
