@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tuktuk Chaos</title>
-<meta name="description" content="Tuktukspel door Phnom Penh, Battambang, Siem Reap, Kampot en Sihanoukville, over de echte straten en langs de echte landmarks.">
+<meta name="description" content="Tuktukspel door Phnom Penh, Battambang, Siem Reap, Kampot en Sihanoukville, over de echte straten en langs de echte landmarks. Nederlands, English, Français, ខ្មែរ.">
 <meta name="theme-color" content="#08080a">
 <meta name="apple-mobile-web-app-title" content="Tuktuk Chaos">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<style>@font-face{font-family:Montserrat;font-weight:100 900;font-display:swap;src:url(montserrat.woff2) format('woff2')}@font-face{font-family:Koulen;font-display:swap;src:url(koulen.woff2) format('woff2');unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}</style>
+<style>@font-face{font-family:Montserrat;font-weight:100 900;font-display:swap;src:url(montserrat.woff2) format('woff2')}@font-face{font-family:Koulen;font-display:swap;src:url(koulen.woff2) format('woff2');unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}@font-face{font-family:"Noto Sans Khmer";font-weight:100 900;font-display:swap;src:url(notokhmer.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}</style>
 <style>
 :root{color-scheme:dark;--bg:#08080a;--ink:#f4f1ee;--zacht:#b5aeaa;--vlak:#19191c;--lijn:#343236;--rood:#ff6a00;--geel:#ffb81f;--groen:#8bd63a}
 *{box-sizing:border-box;min-width:0}
@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;backgr
 .uitleg li::marker{color:var(--rood)}
 .bron{color:var(--zacht);font-size:14px;margin-top:18px;max-width:62ch}.bron a{color:#ff9a3d}
 </style>
-<header class="held"><div class="b"><div><span class="kh" lang="km">តុកតុក</span><h1>Tuktuk Chaos</h1><p>Breng je klanten op tijd weg. Heel wegbrengen mag ook.</p></div><img id="held" alt="Een tuktuk met vlammen uit het dak, met de torens van Angkor Wat" src="kop.jpg"></div></header>
+<header class="held"><button id="tandwiel" aria-label="Instellingen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.4"/></svg><span>Instellingen</span></button><div class="b"><div><span class="kh" lang="km">តុកតុក</span><h1>Tuktuk Chaos</h1><p>Breng je klanten op tijd weg. Heel wegbrengen mag ook.</p></div><img id="held" alt="Een tuktuk met vlammen uit het dak, met de torens van Angkor Wat" src="kop.jpg"></div></header>
 <section class="steden b"><h2>Kies je stad</h2><div id="kaarten"></div></section>
 <section class="uitleg b"><h2>Zo rijd je</h2><ul>
 <li><b>Sturen:</b> houd de pijlknoppen onderin ingedrukt, of zet je duim op de weg en schuif. Pijltjestoetsen werken ook. Gas geven doet hij zelf.</li>
@@ -106,21 +106,37 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;backgr
 </style>
 <canvas id="doek" aria-label="Speelveld"></canvas>
 <div class="laag">
-<div class="top"><div class="geld"><span id="riel">0</span> riel<small id="snel"></small><div id="deuken" role="img" aria-label="Drie levens"><i></i><i></i><i></i></div></div>
+<div class="top"><div class="geld"><span id="riel" data-eigen>0</span> riel<small id="snel" data-eigen></small><div id="deuken" role="img" aria-label="Drie levens"><i></i><i></i><i></i></div></div>
 <div class="kn"><button id="geluid" aria-label="Geluid aan of uit"></button><button id="pauze" aria-label="Pauze"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
-<div id="rit"><canvas id="ritbeeld" aria-hidden="true"></canvas><div><b id="ritkop"></b><span id="ritsub"></span><div id="balk"><i></i></div></div></div>
-<div id="roep" role="status"></div>
-<div id="straat"></div><div id="stuur" hidden><i></i></div>
+<div id="rit"><canvas id="ritbeeld" aria-hidden="true"></canvas><div><b id="ritkop" data-eigen></b><span id="ritsub" data-eigen></span><div id="balk"><i></i></div></div></div>
+<div id="roep" data-eigen role="status"></div>
+<div id="straat" data-eigen></div><div id="stuur" hidden><i></i></div>
 <div class="onder"><div class="kol"><button id="rem">Rem</button><button id="k-links" class="pijl" aria-label="Naar links sturen"><svg viewBox="0 0 24 24"><path d="M15 4L6 12l9 8z"/></svg></button></div><canvas id="mini" role="button" aria-label="Open de plattegrond van de stad"></canvas><div class="kol"><button id="toet">Toeter</button><button id="k-rechts" class="pijl" aria-label="Naar rechts sturen"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z"/></svg></button></div></div>
-<div id="atlas" hidden><header><h2 id="a-kop"></h2><button class="k" id="a-dicht">Terug</button></header><canvas id="kaartdoek" aria-label="Plattegrond van de stad met landmarks en je route"></canvas><small>Kaart: © OpenStreetMap-bijdragers</small></div>
-<div id="scherm" hidden><div><span class="kh" id="s-kh" lang="km"></span><h2 id="s-kop"></h2><div class="bedrag" id="s-geld"></div><p id="s-tekst"></p><p id="s-record"></p><div class="rij"><button class="k" id="s-door"></button><button class="k o" id="s-menu">Andere stad</button></div></div></div>
+<div id="atlas" hidden><header><h2 id="a-kop" data-eigen></h2><button class="k" id="a-dicht">Terug</button></header><canvas id="kaartdoek" aria-label="Plattegrond van de stad met landmarks en je route"></canvas><small>Kaart: © OpenStreetMap-bijdragers</small></div>
+<div id="scherm" hidden><div><span class="kh" id="s-kh" lang="km"></span><h2 id="s-kop" data-eigen></h2><div class="bedrag" id="s-geld" data-eigen></div><p id="s-tekst" data-eigen></p><p id="s-record" data-eigen></p><div class="rij"><button class="k" id="s-door" data-eigen></button><button class="k o" id="s-menu">Andere stad</button><button class="k o" id="s-instel">Instellingen</button></div></div></div>
 </div>
 </div>
 
+<div id="instel" role="dialog" aria-modal="true" aria-label="Instellingen" hidden>
+<style>
+#tandwiel{display:flex;align-items:center;gap:8px;margin:10px max(12px,3vw) -12px auto;padding:8px 14px;background:#08080ab8;border-radius:6px;font-weight:600;font-size:15px;position:relative;z-index:1}
+#tandwiel svg{width:22px;height:22px;fill:none;stroke:var(--geel);stroke-width:2;stroke-linecap:round}
+#instel{position:fixed;inset:0;z-index:50;background:radial-gradient(90% 50% at 100% 0,#a81d06 0,#0000 80%),radial-gradient(90% 45% at 0 100%,#c24a00 0,#0000 80%),#08080a;overflow:auto;padding:max(28px,env(safe-area-inset-top,0px)) 20px 28px;display:grid;align-content:center}
+#instel>div{width:100%;max-width:440px;margin:auto}#instel h3{font-size:18px;margin:26px 0 10px;font-weight:800}
+#taalkeus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#taalkeus button,#g-knop{min-height:58px;background:#1f1f23;border:3px solid #1f1f23;border-radius:8px;font-weight:600;font-size:17px;padding:6px 10px}
+#taalkeus button[aria-pressed=true]{background:var(--rood);border-color:var(--rood);color:#08080a;font-weight:800}
+#g-knop{width:100%;display:flex;justify-content:space-between;align-items:center;padding-inline:16px}#g-stand{color:var(--geel);font-weight:800}
+#i-dicht{width:100%;margin-top:28px;min-height:54px}
+html[lang=km] h2,html[lang=km] .kaart .n,html[lang=km] #roep,html[lang=km] #s-geld{line-height:1.55}html[lang=km] .geld{line-height:1.4}html[lang=km] #rit{line-height:1.6}html[lang=km] .kaart .n{font-size:24px}html[lang=km] .kol button{font-size:15px}
+#rit b,#rit span{overflow-wrap:anywhere}
+</style>
+<div><h2>Instellingen</h2><h3 id="t-kop">Taal</h3><div id="taalkeus" role="group" aria-labelledby="t-kop"></div><h3>Geluid</h3><button id="g-knop"><span>Geluid</span><span id="g-stand" data-eigen></span></button><button class="k" id="i-dicht">Klaar</button></div>
+</div>
 <script>
 {
 const $=i=>document.getElementById(i),R=Math.random,kies=a=>a[Math.floor(R()*a.length)],klem=(v,a,b)=>Math.max(a,Math.min(b,v));
-const nl=n=>Math.round(n).toLocaleString('nl-NL');
+const nl=n=>Math.round(n).toLocaleString(LOC[taal]);
 const hash=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s)};
 const rustig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const bewaar=(k,v)=>{try{localStorage.setItem('tuktuk-'+k,v)}catch{}},haal=k=>{try{return localStorage.getItem('tuktuk-'+k)}catch{return null}};
@@ -287,7 +303,7 @@ const PLEK={
  museum(){gloed('#ff6a0044',0,-8,24);const k='#b8431f';B(k,-22,-6,44,6);zuilen('#7a2a12',-21,-5,42,5,15,1);for(const s of[-1,1])kdak('#8f3216','#e07a4a',s*16,-6,13,5,2);B(k,-6,-9,12,9);kdak('#8f3216','#ffb81f',0,-9,17,7.5,3);V('#ffcf5a',-1.7,0,-1.7,-5,0,-6.4,1.7,-5,1.7,0)},
  stadion(){B('#cfc6bd',-30,-3,60,3);for(let i=0;i<6;i++)B(i%2?'#a89f97':'#e3dbd3',-30+i*2,-3-i*1.4,60-i*4,1.4);B('#e3dbd3',-26,-16.5,30,1.3);for(let i=0;i<6;i++)B('#a89f97',-24+i*5,-15.4,1.2,5);for(const x of[-28,28]){L('#cfc6bd',.5,x,0,x,-22);B('#fff3c4',x-2.4,-24.5,4.8,3);gloed('#fff3c444',x,-23,9)}},
  station(){gloed('#ffb81f33',0,-6,22);const k='#f3e2b6';B(k,-18,-7,36,7);B('#c98d3a',-18.6,-7.7,37.2,.8);for(let i=0;i<9;i++){const x=-15.6+i*3.9;B('#5a2c10',x-1.1,-4.6,2.2,4.6);HB('#5a2c10',x,-4.6,1.1,1.1)}B(k,-6,-12,12,12);B('#c98d3a',-6.6,-12.7,13.2,.8);B(k,-3.4,-14.6,6.8,2);E('#fff8e4',0,-9.4,1.8);L('#231010',.25,0,-10.7,0,-9.4,1,-9);for(let i=0;i<3;i++){B('#5a2c10',-4.3+i*3.2,-5,2.2,5);HB('#5a2c10',-3.2+i*3.2,-5,1.1,1.2)}},
- markt(){gloed('#ffb81f33',0,-4,18);B('#6d3b22',-15,-4,30,4);for(let i=0;i<10;i++){B(['#8bd63a','#e3260b','#ffb81f','#ff8ad0'][i%4],-14.4+i*2.9,-2.6,2.3,1.4);V(i%2?'#e3260b':'#f4f1ee',-15.6+i*3.12,-4,-15+i*3,-5.8,-12+i*3,-5.8,-12.48+i*3.12,-4)}V('#8c3a1c',-15,-5.8,-9,-9.6,9,-9.6,15,-5.8);B('#ffb81f',-7,-8.6,14,2.2,.3);c.fillStyle='#08080a';c.font='400 1.9px Koulen';c.textAlign='center';c.fillText('ផ្សារ · MARKT',0,-6.95)},
+ markt(){gloed('#ffb81f33',0,-4,18);B('#6d3b22',-15,-4,30,4);for(let i=0;i<10;i++){B(['#8bd63a','#e3260b','#ffb81f','#ff8ad0'][i%4],-14.4+i*2.9,-2.6,2.3,1.4);V(i%2?'#e3260b':'#f4f1ee',-15.6+i*3.12,-4,-15+i*3,-5.8,-12+i*3,-5.8,-12.48+i*3.12,-4)}V('#8c3a1c',-15,-5.8,-9,-9.6,9,-9.6,15,-5.8);B('#ffb81f',-7,-8.6,14,2.2,.3);c.fillStyle='#08080a';c.font='400 1.9px Koulen';c.textAlign='center';c.fillText('ផ្សារ · '+vt('MARKT'),0,-6.95)},
  psarnath(){gloed('#ffb81f33',0,-8,20);const k='#f0c65a';B(k,-14,-6,28,6);for(const s of[-1,1]){B(k,s*9-2.4,-13,4.8,13);B('#fff3c4',s*9-1.5,-11.6,3,3);L('#231010',.22,s*9,-11.2,s*9,-10.1,s*9+.7,-9.8);for(let i=0;i<3;i++)B('#c98d3a',s*9-2.8+i*.7,-13.6-i*.9,5.6-i*1.4,.9)}B('#e3b14a',-6,-9,12,3);ramen('#7a4110',-6,-9,12,3,6,1);for(let i=0;i<8;i++)B('#7a2a12',-13+i*3.4,-4,2.2,4);B('#e3260b',-14.8,-5,29.6,.8)},
  vattanac(){c.fillStyle='#7d8aa6';c.beginPath();c.moveTo(-6,0);c.bezierCurveTo(-9,-18,-7,-32,-1,-44);c.bezierCurveTo(6,-38,8,-20,6,0);c.fill();c.save();c.clip();for(let i=0;i<22;i++)for(let j=0;j<9;j++)if(hash(i*9+j)>.45)B(hash(i+j*5)>.6?'#ffcf5a':'#c9dcf5',-8+j*1.9,-1.9*i-1.6,1.1,.9);c.restore();L('#e3260b',.5,-1,-44,2.4,-41,4.6,-34)},
  flats(){for(const[x,w,h]of[[-13,7,18],[-4,7,26],[5,7,22],[14,7,15]]){B('#4a3438',x-w/2,-h,w,h);ramen('#ffb04a',x-w/2,-h,w,h,4,h/2|0,.55,.5);B('#ffb81f',x-w/2,-h-.6,w,.6)}},
@@ -380,6 +396,80 @@ function lplaat(t){let p=lcache.get(t);if(p)return p;const w=GROOT.has(t)?92:48,
  p={e:b,w,h,bw:(x1-x0)/q+1.5,bh:h-y0/q+1,mx:(x0+x1)/2/q-w/2};lcache.set(t,p);return p}
 function landmark(t){const p=lplaat(t),r=Math.max(p.bw,p.bh)*.62;gloed('#ffb84a66',p.mx,-p.bh*.45,r);c.drawImage(p.e,-p.w/2,-p.h,p.w,p.h+1.5)}
 function landmarkIn(t,x,y,w,h){const p=lplaat(t),k=Math.min(w/p.bw,h/p.bh);c.save();c.translate(x+w/2-p.mx*k,y+h-.5);c.scale(k,k);c.drawImage(p.e,-p.w/2,-p.h,p.w,p.h+1.5);c.restore()}
+/* ---------- talen: de Nederlandse tekst is de sleutel, daarna [Engels, Frans, Khmer] ---------- */
+const TALEN={nl:'Nederlands',en:'English',fr:'Français',km:'ខ្មែរ'},LOC={nl:'nl-NL',en:'en-GB',fr:'fr-FR',km:'km-KH'};
+const W_={
+// menu
+'Breng je klanten op tijd weg. Heel wegbrengen mag ook.':['Get your passengers there on time. In one piece is a bonus.','Déposez vos clients à l’heure. Entiers, c’est encore mieux.','ដឹកភ្ញៀវឱ្យទាន់ម៉ោង។ បើដល់ដោយសុវត្ថិភាព កាន់តែល្អ។'],
+'Kies je stad':['Choose your city','Choisissez votre ville','ជ្រើសរើសទីក្រុង'],
+'Zo rijd je':['How to drive','Comment conduire','របៀបបើកបរ'],
+'Boulevards, spitsuur en SUV’s met voorrang.':['Boulevards, rush hour and SUVs with right of way.','Boulevards, embouteillages et 4x4 prioritaires.','មហាវិថី ម៉ោងកកស្ទះ និងឡានធំៗដែលត្រូវឱ្យទៅមុន។'],
+'Koloniale gevels en een bamboetrein.':['Colonial facades and a bamboo train.','Façades coloniales et train de bambou.','អគារសម័យអាណានិគម និងឡូរី។'],
+'Van Pub Street tot in het oerwoud.':['From Pub Street deep into the jungle.','De Pub Street jusque dans la jungle.','ពី Pub Street រហូតដល់ក្នុងព្រៃ។'],
+'Rivier, zout en een rotonde met een doerian.':['A river, salt and a roundabout with a durian.','Une rivière, du sel et un rond-point au durian.','ទន្លេ អំបិល និងរង្វង់មូលធុរេន។'],
+'Zee, casino’s en meer kuil dan weg.':['Sea, casinos and more pothole than road.','La mer, des casinos et plus de trous que de route.','សមុទ្រ កាស៊ីណូ និងរន្ធច្រើនជាងផ្លូវ។'],
+'Sturen:':['Steering:','Diriger :','បត់៖'],
+'houd de pijlknoppen onderin ingedrukt, of zet je duim op de weg en schuif. Pijltjestoetsen werken ook. Gas geven doet hij zelf.':['hold the arrow buttons at the bottom, or put your thumb on the road and slide. Arrow keys work too. It accelerates by itself.','maintenez les flèches en bas, ou posez le pouce sur la route et glissez. Les touches fléchées marchent aussi. Il accélère tout seul.','ចុចប៊ូតុងព្រួញខាងក្រោមឱ្យជាប់ ឬដាក់មេដៃលើផ្លូវ ហើយអូស។ គ្រាប់ចុចព្រួញក៏ប្រើបានដែរ។ រថយន្តបន្ថែមល្បឿនដោយខ្លួនឯង។'],
+'Klant ophalen:':['Picking up:','Prendre un client :','ទទួលភ្ញៀវ៖'],
+'volg de oranje pijlen op het asfalt en rijd door de cirkel.':['follow the orange arrows on the road and drive through the circle.','suivez les flèches orange sur la route et traversez le cercle.','តាមព្រួញពណ៌ទឹកក្រូចលើផ្លូវ ហើយបើកកាត់រង្វង់។'],
+'Wegbrengen:':['Dropping off:','Déposer :','ជូនទៅដល់៖'],
+'volg de groene pijlen naar de bestemming. Bovenin zie je een plaatje van het gebouw dat je zoekt. Een andere straat kiezen mag, de route past zich aan. Hoe vlotter, hoe meer fooi.':['follow the green arrows to the destination. At the top you see a picture of the building you are looking for. Take another street if you like, the route adapts. The faster, the bigger the tip.','suivez les flèches vertes jusqu’à destination. En haut, une image montre le bâtiment à trouver. Vous pouvez prendre une autre rue, l’itinéraire s’adapte. Plus c’est rapide, plus le pourboire est gros.','តាមព្រួញពណ៌បៃតងទៅគោលដៅ។ ខាងលើមានរូបអគារដែលត្រូវរក។ អ្នកអាចយកផ្លូវផ្សេងបាន ផែនទីនឹងកែផ្លូវតាម។ កាន់តែលឿន ធីបកាន់តែច្រើន។'],
+'Houvast:':['Grip:','Adhérence :','ការតោង៖'],
+'wilde bochten, stoepranden en kuilen kosten je klant zijn grip. Is die op, dan ben je hem kwijt. Letterlijk.':['wild corners, kerbs and potholes loosen your passenger’s grip. When it runs out, you lose him. Literally.','virages serrés, trottoirs et trous font lâcher prise à votre client. À zéro, vous le perdez. Littéralement.','ការបត់ខ្លាំង គែមផ្លូវ និងរន្ធ ធ្វើឱ្យភ្ញៀវតោងលែងជាប់។ បើអស់ហើយ អ្នកបាត់ភ្ញៀវ។ បាត់មែនទែន។'],
+'Toeter:':['Horn:','Klaxon :','ស៊ីផ្លេ៖'],
+'honden, kippen, apen en brommers gaan opzij. Koeien niet.':['dogs, chickens, monkeys and motorbikes move aside. Cows do not.','chiens, poules, singes et motos s’écartent. Les vaches, non.','ឆ្កែ មាន់ ស្វា និងម៉ូតូនឹងគេចចេញ។ គោវិញ មិនគេចទេ។'],
+'Kaart:':['Map:','Carte :','ផែនទី៖'],
+'tik onderweg op het kaartje voor de hele stad met alle landmarks.':['tap the little map while driving to see the whole city with all landmarks.','touchez la petite carte en route pour voir toute la ville et ses monuments.','ចុចលើផែនទីតូច ដើម្បីមើលទីក្រុងទាំងមូល និងកន្លែងសំខាន់ៗ។'],
+'Schade:':['Damage:','Dégâts :','ការខូចខាត៖'],
+'na drie deuken is het klaar. Een jasmijnkrans haalt er een deuk uit.':['three dents and it is over. A jasmine garland takes one dent out.','trois bosses et c’est fini. Une guirlande de jasmin en efface une.','បុកបីដងគឺចប់។ កម្រងផ្កាម្លិះជួយជួសជុលបានមួយ។'],
+'Hoofdstraten en rivieren zijn overgetrokken van':['Main streets and rivers were traced from','Les rues principales et les rivières sont tracées d’après','ផ្លូវធំៗ និងទន្លេ ត្រូវបានគូរតាម'],
+', © OpenStreetMap-bijdragers. Kleine straten ontbreken en de afstanden zijn verkleind, anders ben je een half uur onderweg naar Angkor Wat.':[', © OpenStreetMap contributors. Small streets are missing and distances are shortened, otherwise the ride to Angkor Wat takes half an hour.',', © contributeurs OpenStreetMap. Les petites rues manquent et les distances sont réduites, sinon il faut une demi-heure pour Angkor Vat.',' © អ្នករួមចំណែក OpenStreetMap។ ផ្លូវតូចៗមិនមានទេ ហើយចម្ងាយត្រូវបានបង្រួម បើមិនដូច្នេះទេ ត្រូវបើកកន្លះម៉ោងទើបដល់អង្គរវត្ត។'],
+'Kaart: © OpenStreetMap-bijdragers':['Map: © OpenStreetMap contributors','Carte : © contributeurs OpenStreetMap','ផែនទី៖ © អ្នករួមចំណែក OpenStreetMap'],
+// instellingen en knoppen
+'Instellingen':['Settings','Réglages','ការកំណត់'],'Taal':['Language','Langue','ភាសា'],'Geluid':['Sound','Son','សំឡេង'],'Aan':['On','Activé','បើក'],'Uit':['Off','Désactivé','បិទ'],'Klaar':['Done','Terminé','រួចរាល់'],
+'Rem':['Brake','Frein','ហ្វ្រាំង'],'Toeter':['Horn','Klaxon','ស៊ីផ្លេ'],'Terug':['Back','Retour','ត្រឡប់'],'Andere stad':['Another city','Autre ville','ទីក្រុងផ្សេង'],'Nog een keer':['Play again','Rejouer','លេងម្ដងទៀត'],'Verder rijden':['Keep driving','Continuer','បើកបរបន្ត'],'Pauze':['Paused','Pause','ផ្អាក'],'Total loss':['Total loss','Bon pour la casse','ខូចទាំងស្រុង'],
+'De motor loopt nog. De klant ook, als je te lang wacht.':['The engine is still running. So will the customer be, if you wait too long.','Le moteur tourne encore. Le client aussi, en rond, si vous tardez trop.','ម៉ាស៊ីននៅឆេះ។ បើយូរពេក ភ្ញៀវនឹងដើរទៅបាត់។'],
+'Nieuw record in deze stad!':['New record for this city!','Nouveau record pour cette ville !','កំណត់ត្រាថ្មីក្នុងទីក្រុងនេះ!'],'Record: {0} riel':['Record: {0} riel','Record : {0} riels','កំណត់ត្រា៖ {0} រៀល'],'{0} riel':['{0} riel','{0} riels','{0} រៀល'],'riel':['riel','riels','រៀល'],
+'Ongeveer {0}. Weggebracht: {1}. Verloren: {2}.':['About {0}. Delivered: {1}. Lost: {2}.','Environ {0}. Déposés : {1}. Perdus : {2}.','ប្រហែល {0}។ ដឹកដល់៖ {1}។ បាត់៖ {2}។'],
+'Niemand is aangekomen. Ook jij niet.':['Nobody arrived. Neither did you.','Personne n’est arrivé. Vous non plus.','គ្មាននរណាទៅដល់ទេ។ អ្នកក៏មិនដល់ដែរ។'],
+'Je raakt meer klanten kwijt dan je wegbrengt. Bijzonder verdienmodel.':['You lose more customers than you deliver. Interesting business model.','Vous perdez plus de clients que vous n’en déposez. Drôle de modèle économique.','អ្នកបាត់ភ្ញៀវច្រើនជាងដឹកដល់។ របៀបរកស៊ីប្លែកណាស់។'],
+'Een begin. De familie eet vanavond rijst.':['It’s a start. The family eats rice tonight.','C’est un début. Ce soir, la famille mange du riz.','ចាប់ផ្ដើមបានហើយ។ យប់នេះ គ្រួសារមានបាយហូប។'],
+'Je naam gaat rond op de markt. Meestal positief.':['They talk about you at the market. Mostly kindly.','On parle de vous au marché. Plutôt en bien.','គេនិយាយពីអ្នកនៅផ្សារ។ ភាគច្រើនគេសរសើរ។'],
+'Legende. Er komt een standbeeld, met deuk.':['Legend. You are getting a statue, with a dent.','Une légende. Vous aurez votre statue, avec une bosse.','វីរបុរស! គេនឹងសង់រូបសំណាកឱ្យអ្នក មានស្នាមបុកផង។'],
+// onderweg
+'Haal op: {0}':['Pick up: {0}','À prendre : {0}','ទៅទទួល៖ {0}'],'Naar: {0}':['To: {0}','Vers : {0}','ទៅ៖ {0}'],'{0} m · fooi {1}%':['{0} m · tip {1}%','{0} m · pourboire {1} %','{0} ម៉ែត្រ · ធីប {1}%'],'{0} m · volg de oranje pijlen':['{0} m · follow the orange arrows','{0} m · suivez les flèches orange','{0} ម៉ែត្រ · តាមព្រួញពណ៌ទឹកក្រូច'],'{0} km/u':['{0} km/h','{0} km/h','{0} គម/ម៉'],', reeks ×{0}':[', streak ×{0}',', série ×{0}',' ជាប់គ្នា ×{0}'],
+'Jasmijn. Deuk eruit!':['Jasmine. Dent gone!','Jasmin. Bosse effacée !','ផ្កាម្លិះ! បាត់ស្នាមបុកហើយ!'],'Drie kuilen gepakt. Dat is een deuk.':['Three potholes. That makes one dent.','Trois trous. Ça fait une bosse.','ធ្លាក់រន្ធបីដង។ ស្មើនឹងបុកម្ដង។'],'De aap jat {0} riel!':['The monkey steals {0} riel!','Le singe pique {0} riels !','ស្វាលួច {0} រៀល!'],
+'De koe heeft je gehoord. Meer niet.':['The cow heard you. That’s all.','La vache vous a entendu. C’est tout.','គោឮហើយ។ ប៉ុណ្ណឹងឯង។'],'De koe neemt het in overweging.':['The cow is considering it.','La vache y réfléchit.','គោកំពុងពិចារណា។'],
+'Klant kwijt! Hij was toch al nat.':['Passenger lost! He was wet anyway.','Client perdu ! Il était déjà trempé.','បាត់ភ្ញៀវហើយ! គាត់ទទឹកស្រាប់ហើយតើ។'],'Je achterbank is opvallend leeg.':['Your back seat is remarkably empty.','Votre banquette est étonnamment vide.','កៅអីក្រោយទំនេរស្ងាត់ម្ល៉េះ។'],'Uitgestapt. Onderweg. In een bocht.':['He got off. On the way. In a corner.','Descendu. En route. Dans un virage.','ភ្ញៀវចុះហើយ។ តាមផ្លូវ។ នៅផ្លូវកោង។'],
+'De SUV heeft niets gemerkt.':['The SUV didn’t notice a thing.','Le 4x4 n’a rien senti.','ឡានធំអត់ដឹងខ្លួនផង។'],'Die had voorrang. Die heeft altijd voorrang.':['He had right of way. He always does.','Il avait la priorité. Il l’a toujours.','គេមានសិទ្ធិទៅមុន។ គេតែងតែមានសិទ្ធិ។'],
+'Sorry! Sorry! Sorry!':['Sorry! Sorry! Sorry!','Pardon ! Pardon ! Pardon !','សុំទោស! សុំទោស! សុំទោស!'],'Vijf man en een koelkast. Nu vier man.':['Five people and a fridge. Now four people.','Cinq personnes et un frigo. Quatre, maintenant.','មនុស្សប្រាំនាក់ និងទូទឹកកក។ ឥឡូវនៅបួននាក់។'],
+'De hond slaapt gewoon door.':['The dog just keeps sleeping.','Le chien continue sa sieste.','ឆ្កែនៅតែដេកដដែល។'],'Woef. Dat was een deuk.':['Woof. That was a dent.','Ouaf. Une bosse de plus.','វូស! ខូចមួយកន្លែងហើយ។'],'Tok.':['Cluck.','Cot.','កុក!'],'Kip ontsnapt. Waardigheid niet.':['Chicken escaped. Dignity did not.','La poule s’en sort. Votre dignité, non.','មាន់រួចខ្លួន។ កិត្តិយសអ្នកមិនរួចទេ។'],
+'Dat was geen kuil, dat was een zwembad.':['That was no pothole, that was a pool.','Ce n’était pas un trou, c’était une piscine.','នោះមិនមែនរន្ធទេ នោះអាងហែលទឹក។'],'Daar ging je vering.':['There goes your suspension.','Adieu les amortisseurs.','លាហើយ ស៊ុយប៉ង់ស្យុង។'],'Gratis noedels voor iedereen.':['Free noodles for everyone.','Nouilles gratuites pour tout le monde.','គុយទាវឥតគិតថ្លៃសម្រាប់ទាំងអស់គ្នា។'],'Je hebt nu loempia in je radiator.':['There’s a spring roll in your radiator.','Il y a un nem dans votre radiateur.','មានឆាយ៉នៅក្នុងម៉ាស៊ីនអ្នកហើយ។'],
+'De koe kijkt je teleurgesteld aan.':['The cow looks at you, disappointed.','La vache vous regarde, déçue.','គោសម្លឹងអ្នកដោយខកចិត្ត។'],'Koe 1, tuktuk 0.':['Cow 1, tuktuk 0.','Vache 1, tuktuk 0.','គោ ១ តុកតុក ០។'],'Zelfs bamboe wint van jou.':['Even bamboo beats you.','Même le bambou vous bat.','សូម្បីឫស្សីក៏ឈ្នះអ្នកដែរ។'],'De bamboetrein was op tijd. Jij ook, helaas.':['The bamboo train was on time. So were you, sadly.','Le train de bambou était à l’heure. Vous aussi, hélas.','ឡូរីមកទាន់ម៉ោង។ អ្នកក៏ទាន់ដែរ គួរឱ្យស្ដាយ។'],
+'De aap heeft je geld!':['The monkey has your money!','Le singe a votre argent !','ស្វាយកលុយអ្នកហើយ!'],'Selfie mislukt.':['Selfie failed.','Selfie raté.','ថតសែលហ្វីមិនបានទេ។'],'Hij wilde je toch al op de foto.':['He wanted you in the picture anyway.','Il vous voulait sur la photo, de toute façon.','គេចង់ថតជាប់អ្នកស្រាប់ហើយ។'],'Nu ruik je er ook naar.':['Now you smell like it too.','Maintenant, vous sentez pareil.','ឥឡូវអ្នកក៏ធុំក្លិនដែរ។'],'Doerian in je grille. Veel sterkte.':['Durian in your grille. Good luck.','Du durian dans la calandre. Bon courage.','ធុរេនជាប់មុខរថយន្ត។ សំណាងល្អ។'],'Bouwverkeer. Bouwt vooral deuken.':['Construction traffic. Mostly constructs dents.','Un camion de chantier. Il construit surtout des bosses.','ឡានសំណង់។ សង់តែស្នាមបុក។'],'De vrachtwagen is nog heel.':['The truck is fine.','Le camion n’a rien.','ឡានដឹកទំនិញអត់អីទេ។'],
+// klanten
+'Backpacker':['Backpacker','Routard','ភ្ញៀវស្ពាយកាបូប'],'Oma met twee kippen':['Granny with two chickens','Mamie et ses deux poules','លោកយាយនិងមាន់ពីរ'],'Zakenman met haast':['Businessman in a hurry','Homme d’affaires pressé','អ្នកជំនួញប្រញាប់'],'Influencer':['Influencer','Influenceuse','អ្នកមានឥទ្ធិពល'],'Nederlander':['Dutchman','Néerlandais','ជនជាតិហូឡង់'],'Marktvrouw met vis':['Fish seller','Marchande de poisson','អ្នកលក់ត្រី'],'Yogalerares':['Yoga teacher','Prof de yoga','គ្រូយូហ្គា'],'Kok met een wok':['Cook with a wok','Cuisinier et son wok','ចុងភៅកាន់ខ្ទះ'],
+'“Is dit de bus?”':['“Is this the bus?”','« C’est bien le bus ? »','«នេះជាឡានក្រុងមែនទេ?»'],'“De kippen betalen niet.”':['“The chickens ride free.”','« Les poules ne paient pas. »','«មាន់មិនបង់លុយទេ។»'],'“Ik had er al moeten zijn.”':['“I should be there already.”','« Je devrais déjà y être. »','«ខ្ញុំគួរតែទៅដល់ហើយ។»'],'“Mag het nog een keer, maar dan met zonsondergang?”':['“Can we do that again, but with the sunset?”','« On la refait, avec le coucher de soleil ? »','«ម្ដងទៀតបានទេ តែឱ្យជាប់ថ្ងៃលិច?»'],'“Kan het ook voor de helft?”':['“Can you do it for half?”','« Et à moitié prix ? »','«ចុះពាក់កណ្ដាលតម្លៃបានទេ?»'],'“Rijden. De vis wordt warm.”':['“Drive. The fish is getting warm.”','« Roulez. Le poisson chauffe. »','«បើកទៅ! ត្រីជិតខូចហើយ។»'],'“Ik voel hier veel energie.”':['“I sense a lot of energy here.”','« Je sens beaucoup d’énergie ici. »','«ខ្ញុំមានអារម្មណ៍ថាមានថាមពលខ្លាំង។»'],'“Het vuur staat nog aan.”':['“I left the stove on.”','« J’ai laissé le feu allumé. »','«ខ្ញុំភ្លេចបិទភ្លើងចង្ក្រាន។»'],
+// landmarks
+'Wat Phnom':['Wat Phnom','Wat Phnom','វត្តភ្នំ'],'Centrale Markt':['Central Market','Marché central','ផ្សារធំថ្មី'],'Koninklijk Paleis':['Royal Palace','Palais royal','ព្រះបរមរាជវាំង'],'Onafhankelijkheidsmonument':['Independence Monument','Monument de l’Indépendance','វិមានឯករាជ្យ'],'Nationaal Museum':['National Museum','Musée national','សារមន្ទីរជាតិ'],'Olympisch Stadion':['Olympic Stadium','Stade olympique','ពហុកីឡដ្ឋានជាតិអូឡាំពិក'],'Koninklijk Station':['Royal Railway Station','Gare royale','ស្ថានីយរថភ្លើងភ្នំពេញ'],'Russische Markt':['Russian Market','Marché russe','ផ្សារទួលទំពូង'],'Vattanac-toren':['Vattanac Tower','Tour Vattanac','អគារវឌ្ឍនៈ'],'Koh Pich':['Koh Pich','Koh Pich','កោះពេជ្រ'],
+'Station van Battambang':['Battambang Station','Gare de Battambang','ស្ថានីយរថភ្លើងបាត់ដំបង'],'Psar Nath':['Psar Nath','Psar Nath','ផ្សារណាត់'],'Gouverneurshuis':['Governor’s Residence','Résidence du gouverneur','សាលាខេត្តចាស់'],'Beeld van Ta Dambong':['Ta Dambong Statue','Statue de Ta Dambong','រូបសំណាកតាដំបងក្រញូង'],'Wat Damrey Sar':['Wat Damrey Sar','Wat Damrey Sar','វត្តដំរីស'],'Oude ijzeren brug':['Old Iron Bridge','Vieux pont de fer','ស្ពានដែកចាស់'],'Universiteit':['University','Université','សាកលវិទ្យាល័យ'],
+'Angkor Wat':['Angkor Wat','Angkor Vat','អង្គរវត្ត'],'De Bayon':['The Bayon','Le Bayon','ប្រាសាទបាយ័ន'],'Ta Prohm':['Ta Prohm','Ta Prohm','ប្រាសាទតាព្រហ្ម'],'Ta Keo':['Ta Keo','Ta Keo','ប្រាសាទតាកែវ'],'Phnom Bakheng':['Phnom Bakheng','Phnom Bakheng','ភ្នំបាខែង'],'Pub Street':['Pub Street','Pub Street','ផ្លូវ Pub Street'],'Oude Markt':['Old Market','Vieux marché','ផ្សារចាស់'],'Angkor Nationaal Museum':['Angkor National Museum','Musée national d’Angkor','សារមន្ទីរជាតិអង្គរ'],
+'Doerianrotonde':['Durian Roundabout','Rond-point du durian','រង្វង់មូលធុរេន'],'Oude Brug':['Old Bridge','Vieux pont','ស្ពានចាស់'],'Provinciaal Museum':['Provincial Museum','Musée provincial','សារមន្ទីរខេត្ត'],'Station van Kampot':['Kampot Station','Gare de Kampot','ស្ថានីយរថភ្លើងកំពត'],'Samaki-markt':['Samaki Market','Marché Samaki','ផ្សារសាមគ្គី'],'Oude Vismarkt':['Old Fish Market','Ancien marché aux poissons','ផ្សារត្រីចាស់'],'Zoutvelden':['Salt Fields','Marais salants','ស្រែអំបិល'],
+'Gouden Leeuwen':['Golden Lions','Lions d’or','រង្វង់មូលតោមាស'],'De haven':['The Port','Le port','កំពង់ផែ'],'Independence Hotel':['Independence Hotel','Hôtel Independence','សណ្ឋាគារឯករាជ្យ'],'Serendipity Beach':['Serendipity Beach','Plage de Serendipity','ឆ្នេរ Serendipity'],'Wat Leu':['Wat Leu','Wat Leu','វត្តលើ'],'Phsar Leu':['Phsar Leu','Phsar Leu','ផ្សារលើ'],'Otres Beach':['Otres Beach','Plage d’Otres','ឆ្នេរអូរត្រេះ'],
+'MARKT':['MARKET','MARCHÉ','MARKET'],
+// straatnamen die een omschrijving zijn
+'Oude Angkorweg':['Old Angkor Road','Ancienne route d’Angkor','ផ្លូវអង្គរចាស់'],'Kleine Circuit':['Small Circuit','Petit circuit','រង់តូច'],'Route Noord-Zuid':['North-South Road','Route nord-sud','ផ្លូវជើង-ត្បូង'],'Vliegveldweg':['Airport Road','Route de l’aéroport','ផ្លូវទៅព្រលានយន្តហោះ'],'Koninklijke Tuinen':['Royal Gardens','Jardins royaux','សួនរាជ'],'Route naar het oosten':['Eastern Route','Route de l’est','ផ្លូវទៅកើត'],'Rivierboulevard':['Riverside','Quai de la rivière','ផ្លូវមាត់ទន្លេ'],'Ringweg':['Ring Road','Rocade','ផ្លូវក្រវាត់'],'Oostelijke weg':['East Road','Route est','ផ្លូវខាងកើត'],'Noorderweg':['North Road','Route nord','ផ្លូវខាងជើង'],'Stationsweg':['Station Road','Rue de la gare','ផ្លូវស្ថានីយ'],'Noordelijke oever':['North Bank','Rive nord','ច្រាំងខាងជើង'],'Zoutweg':['Salt Road','Route du sel','ផ្លូវអំបិល'],'Havenweg':['Port Road','Route du port','ផ្លូវកំពង់ផែ'],'Kustweg':['Coast Road','Route côtière','ផ្លូវឆ្នេរ'],'Route Oost':['Route East','Route est','ផ្លូវខាងកើត'],
+// voorleesteksten
+'Een tuktuk met vlammen uit het dak, met de torens van Angkor Wat':['A tuktuk with flames from its roof and the towers of Angkor Wat','Un tuktuk au toit en flammes et les tours d’Angkor Vat','តុកតុកមានអណ្ដាតភ្លើង និងប្រាសាទអង្គរវត្ត'],'Speelveld':['Playing field','Terrain de jeu','ផ្ទៃលេង'],'Nog {0} van 3 levens':['{0} of 3 lives left','{0} vies sur 3','នៅសល់ {0} ក្នុងចំណោម ៣'],'Geluid aan of uit':['Sound on or off','Activer ou couper le son','បើកឬបិទសំឡេង'],'Drie levens':['Three lives','Trois vies','ជីវិតបី'],'Open de plattegrond van de stad':['Open the city map','Ouvrir le plan de la ville','បើកផែនទីទីក្រុង'],'Naar links sturen':['Steer left','Tourner à gauche','បត់ឆ្វេង'],'Naar rechts sturen':['Steer right','Tourner à droite','បត់ស្ដាំ'],'Plattegrond van de stad met landmarks en je route':['City map with landmarks and your route','Plan de la ville avec les monuments et votre trajet','ផែនទីទីក្រុង កន្លែងសំខាន់ៗ និងផ្លូវរបស់អ្នក']};
+let taal=haal('taal');if(!TALEN[taal])taal='nl';const mist_=new Set();
+const vt=(s,...a)=>{let v=s;if(taal!='nl'){const w=W_[s];if(w)v=w[{en:0,fr:1,km:2}[taal]];else mist_.add(s)}return a.length?v.replace(/\{(\d)\}/g,(_,i)=>a[i]):v};
+const stadNaam=s=>taal=='km'?s.kh:s.naam,FNT='Montserrat,"Noto Sans Khmer",sans-serif';
+/* vaste teksten op de pagina: bij het laden onthouden, daarna steeds vertalen */
+const vast_=[];
+function leesTeksten(){for(const w of[$('menu'),$('spel'),$('instel')]){const l=document.createTreeWalker(w,4);for(let n;n=l.nextNode();){if(n.parentElement.closest('style,script,.kh,[data-eigen],#taalkeus'))continue;const t=n.data.trim();if(/[a-z]{2}/i.test(t)&&!['Tuktuk Chaos','OpenStreetMap'].includes(t))vast_.push([n,t,n.data.match(/^\s*/)[0],n.data.match(/\s*$/)[0]])}
+ for(const e of[w,...w.querySelectorAll('[aria-label],[alt]')])for(const a of['aria-label','alt'])if(e.hasAttribute(a))vast_.push([e,e.getAttribute(a),a])}}
+function zetTaal(t){taal=t;bewaar('taal',t);document.documentElement.lang=t;for(const v of vast_)v[0].nodeType==3?v[0].data=v[2]+vt(v[1])+v[3]:v[0].setAttribute(v[2],vt(v[1]));
+ $('taalkeus').innerHTML=Object.entries(TALEN).map(([k,n])=>`<button lang="${k}" data-k="${k}" aria-pressed="${k==t}">${n}</button>`).join('');$('g-stand').textContent=vt(stil?'Uit':'Aan');lcache.clear();if(t=='km')document.fonts?.load?.('800 20px "Noto Sans Khmer"','ខ្មែរ').catch(()=>{})}
 
 /* ---------- geluid ---------- */
 let ac,uitgang,ruis,motor=null,claxon=null,stil=haal('stil')=='1';
@@ -527,10 +617,10 @@ function spoorTrein(){const p=S.net.spoor;if(!p.length||S.dingen.some(o=>o.s=='t
 
 function klap(o){S.tel=(S.tel||0)+(BONUS.has(o.s)||S.immuun>0?0:1);
  if(o.s=='geld'){o.weg=1;S.riel+=500;GEL.munt();return}
- if(o.s=='krans'){o.weg=1;S.nog=Math.min(3,S.nog+1);roep('Jasmijn. Deuk eruit!');GEL.kassa();return}
- if(S.immuun>0)return;roep(kies(KREET[o.s]));S.schud=.4;
- if(o.s=='kuil'){S.grip-=30;S.v*=.72;S.immuun=.5;S.hobbel=1;GEL.kuil();if(++S.kuilen%3)return;roep('Drie kuilen gepakt. Dat is een deuk.')}
- else if(o.s=='aap'){const n=Math.min(S.riel,2000);S.riel-=n;S.grip-=12;S.immuun=.6;o.weg=1;GEL.aap();if(n)roep(`De aap jat ${nl(n)} riel!`);return}
+ if(o.s=='krans'){o.weg=1;S.nog=Math.min(3,S.nog+1);roep(vt('Jasmijn. Deuk eruit!'));GEL.kassa();return}
+ if(S.immuun>0)return;roep(vt(kies(KREET[o.s])));S.schud=.4;
+ if(o.s=='kuil'){S.grip-=30;S.v*=.72;S.immuun=.5;S.hobbel=1;GEL.kuil();if(++S.kuilen%3)return;roep(vt('Drie kuilen gepakt. Dat is een deuk.'))}
+ else if(o.s=='aap'){const n=Math.min(S.riel,2000);S.riel-=n;S.grip-=12;S.immuun=.6;o.weg=1;GEL.aap();if(n)roep(vt('De aap jat {0} riel!',nl(n)));return}
  else{S.grip-=40;S.v=Math.min(S.v*.35,6);if(o.e!=null)o.v=0;const d=dist(o.x,o.y,S.x,S.y)||1;if(['hond','kip','toerist','doerian'].includes(o.s)){o.vlucht=1;o.vx=(o.x-S.x)/d*7;o.vy=(o.y-S.y)/d*7}else o.door=2.5}
  S.nog--;S.reeks=0;S.immuun=2;GEL.klap();({hond:'hond',kip:'kip',koe:'koe'})[o.s]&&setTimeout(()=>GEL[o.s](),160);navigator.vibrate?.(120);if(S.nog<=0)einde()
 }
@@ -538,7 +628,7 @@ function toeter(){if(stand!='rijdt'||S.toet>0)return;S.toet=.45;let koe=0;
  for(const o of S.dingen){const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy);if(d>34||dx*Math.cos(S.a)+dy*Math.sin(S.a)<0)continue;
   if(['hond','kip','aap','toerist'].includes(o.s)&&!o.vlucht){const g=S.net.S[dichtbij(S.net,o.x,o.y).i],k=(-g.uy*dx+g.ux*dy)>=0?1:-1;o.vlucht=1;o.over=0;o.vx=-g.uy*k*6.5;o.vy=g.ux*k*6.5}
   if(o.s=='brommer'&&o.e!=null)o.wijk=S.net.S[o.e].hw*.86;if(o.s=='koe')koe=1}
- if(koe)setTimeout(()=>GEL.koe(),350);if(koe)roep(kies(['De koe heeft je gehoord. Meer niet.','De koe neemt het in overweging.']),1300)}
+ if(koe)setTimeout(()=>GEL.koe(),350);if(koe)roep(vt(kies(['De koe heeft je gehoord. Meer niet.','De koe neemt het in overweging.'])),1300)}
 
 function camera(k){let d=S.a-cam.a;d=Math.atan2(Math.sin(d),Math.cos(d));cam.a+=d*k;cam.c=Math.cos(cam.a);cam.s=Math.sin(cam.a);cam.x=S.x-cam.c*CD;cam.y=S.y-cam.s*CD}
 function stap(dt){
@@ -554,7 +644,7 @@ function stap(dt){
  else{const g=S.net.S[S.q.i],m=S.q.d-(g.hw-.95);if(m>0)duw((S.q.x-S.x)/S.q.d,(S.q.y-S.y)/S.q.d,m)}
  if(schuur>.12){S.v*=1-Math.min(.9,schuur*2.2)*dt*2;S.schuur=(S.schuur||0)+dt}else S.schuur=0;
  if(S.klant){const wild=Math.abs(w)*S.v;S.grip=Math.min(100,S.grip+(wild>21?-(wild-21)*2.1:10)*dt-(schuur>.2?16*dt:0));
-  if(S.grip<=0){S.vliegt={wie:S.klant,t:0,kant:S.st>0?-1:1,x:S.x,y:S.y};S.klant=null;S.kwijt++;S.reeks=0;roep(kies(['Klant kwijt! Hij was toch al nat.','Je achterbank is opvallend leeg.','Uitgestapt. Onderweg. In een bocht.']),2200);GEL.weg();kiesKlant()}}
+  if(S.grip<=0){S.vliegt={wie:S.klant,t:0,kant:S.st>0?-1:1,x:S.x,y:S.y};S.klant=null;S.kwijt++;S.reeks=0;roep(vt(kies(['Klant kwijt! Hij was toch al nat.','Je achterbank is opvallend leeg.','Uitgestapt. Onderweg. In een bocht.'])),2200);GEL.weg();kiesKlant()}}
  camera(Math.min(1,dt*6.5));
  if((S.spawn-=dt)<0){S.spawn=.22;if(S.dingen.filter(o=>o.s!='geld').length<Math.min(30,8+S.gebracht*2+S.t*.05))strooi();spoorTrein()}
  if((S.extra-=dt)<0){S.extra=6+R()*7;strooiExtra()}
@@ -572,8 +662,8 @@ function stap(dt){
  S.dingen=S.dingen.filter(o=>!o.weg);
  if((S.rt-=dt)<0)reroute();
  if(dist(S.x,S.y,S.doel.sx,S.doel.sy)<(S.doel.reik||9.5)){
-  if(S.doel.soort=='op'){S.klant=S.doel.wie;S.grip=100;roep(S.klant.z,2300);GEL.in_();kiesBestemming()}
-  else{const maal=1+Math.min(8,S.reeks)*.25,tot=Math.round((3000+S.ritlen*8+S.ritlen*14*fooi()*(.4+S.grip*.006))*maal/100)*100;S.riel+=tot;S.gebracht++;S.reeks++;S.klant=null;roep(`${S.doel.naam}! +${nl(tot)} riel${maal>1?`, reeks ×${maal.toLocaleString('nl-NL')}`:''}`,2100);GEL.kassa();kiesKlant()}}
+  if(S.doel.soort=='op'){S.klant=S.doel.wie;S.grip=100;roep(vt(S.klant.z),2300);GEL.in_();kiesBestemming()}
+  else{const maal=1+Math.min(8,S.reeks)*.25,tot=Math.round((3000+S.ritlen*8+S.ritlen*14*fooi()*(.4+S.grip*.006))*maal/100)*100;S.riel+=tot;S.gebracht++;S.reeks++;S.klant=null;roep(`${vt(S.doel.naam)}! +${vt('{0} riel',nl(tot))}${maal>1?vt(', reeks ×{0}',maal.toLocaleString(LOC[taal])):''}`,2100);GEL.kassa();kiesKlant()}}
  if(S.vliegt&&(S.vliegt.t+=dt)>1.3)S.vliegt=null
 }
 
@@ -606,7 +696,7 @@ function teken(){
   if(o.s=='ik'){if(S.immuun>0&&S.nog<3&&Math.floor(S.t*14)%2)c.globalAlpha=.45;c.scale(k,k);let dr=S.a-cam.a;dr=Math.atan2(Math.sin(dr),Math.cos(dr));c.translate(0,-S.hobbel*.25-Math.abs(Math.sin(S.t*22))*.025);c.transform(1,0,klem(-dr*.5,-.3,.3),1,0,0);tuktuk(S.t,{klant:S.klant,helling:klem(-S.st*1.3,-1.4,1.4),nog:S.nog,stad:s.naam,rem:remt});
    if(S.toet>0)for(const q of[0,1,2]){c.strokeStyle='#ffb81f';c.lineWidth=.07;c.globalAlpha=S.toet*2;c.beginPath();c.arc(0,-2.6,1.3+q*.35+(.45-S.toet)*2,-2.5,-.64);c.stroke()}}
   else if(o.s=='baken'){const h=Math.max(16,d*.11);c.scale(k,k);c.globalAlpha=.8;const y=-h*.62-Math.sin(S.t*4)*h*.03,b=h*.12;V(kl,-b,y-b,b,y-b,0,y+b*.6);const gr=c.createLinearGradient(0,0,0,-h);gr.addColorStop(0,kl+'66');gr.addColorStop(1,kl+'00');c.fillStyle=gr;c.fillRect(-b*.5,-h,b,h)}
-  else if(o.t){c.globalAlpha=klem((max-d)/120,0,1)*klem((d-14)/14,.25,1);c.scale(k,k);c.save();{const z=LSCHAAL[o.t]||1.1;c.scale(z,z)}landmark(o.t);c.restore();if(d<110&&d>16){c.globalAlpha*=klem((110-d)/30,0,1);c.font='800 100px Montserrat';const m=klem(d*.045,1.1,3.2),w=c.measureText(o.naam).width*m/100;B('#08080ad0',-w/2-m*.6,.6-m*1.7,w+m*1.2,m*1.7,m*.3);c.fillStyle='#ffb81f';c.font=`800 ${m}px Montserrat`;c.textAlign='center';c.fillText(o.naam,0,.6-m*.5)}}
+  else if(o.t){c.globalAlpha=klem((max-d)/120,0,1)*klem((d-14)/14,.25,1);c.scale(k,k);c.save();{const z=LSCHAAL[o.t]||1.1;c.scale(z,z)}landmark(o.t);c.restore();if(d<110&&d>16){c.globalAlpha*=klem((110-d)/30,0,1);c.font='800 100px '+FNT;const nm=vt(o.naam),m=klem(d*.045,1.1,3.2),w=c.measureText(nm).width*m/100;B('#08080ad0',-w/2-m*.6,.6-m*1.7,w+m*1.2,m*1.7,m*.3);c.fillStyle='#ffb81f';c.font=`800 ${m}px ${FNT}`;c.textAlign='center';c.fillText(nm,0,.6-m*.5)}}
   else{c.globalAlpha=klem((max+2-d)/30,0,1);if(d<CD-.5)c.globalAlpha*=VAST[o.s]?klem((d-2.4)/6,0,.55):.7;
    if(VAST[o.s]){c.scale(k,k);plaatje(o)}
    else{let z=o.s;if(o.a!=null){let h=o.a-cam.a;h=Math.atan2(Math.sin(h),Math.cos(h));if(Math.abs(h)>2.35)z=o.s=='brommer'?'tegen':o.s;else if(Math.abs(h)>.8){z=o.s+'Zij';if(h<0)c.scale(-1,1)}}const oo=o.vx||o.vy?{...o,vx:-o.vx*cam.s+o.vy*cam.c}:o;c.scale(k,k);T[z](z=='geld'?{...oo,z:0}:oo,S.t)}}
@@ -621,34 +711,40 @@ function mini(){const e=$('mini'),d=Math.min(2,devicePixelRatio||1),w=e.clientWi
  c.save();c.translate(w/2,h/2);c.rotate(S.a);V('#08080a',12,0,-9,8,-5,0,-9,-8);V('#fff',9.5,0,-6.5,5.6,-3.5,0,-6.5,-5.6);c.restore();c=oud}
 function groteKaart(){const e=$('kaartdoek'),r=e.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);e.width=r.width*d;e.height=r.height*d;const oud=c;c=e.getContext('2d');c.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height,m=stadsmaat(S.stad),k=Math.min(w/m.w,h/m.h);B('#0d0c0e',0,0,w,h);
  plattegrond(S.stad,w,h,m.x,m.y,k,{extra(){L(S.doel.soort=='op'?'#ffb81f':'#8bd63a',4,...S.route.p.flat().map(v=>v*k));E('#8bd63a',S.doel.sx*k,S.doel.sy*k,7);
-  const gz=[];c.textAlign='center';for(const p of S.net.plek)landmarkIn(p.t,p.x*k-21,p.y*k-30,42,34);for(const p of S.net.plek){c.font='800 12px Montserrat';const b=c.measureText(p.naam).width;let x=klem(p.x*k,m.x*k-w/2+b/2+6,m.x*k+w/2-b/2-6),y=p.y*k+17;for(let i=0;i<8&&gz.some(q=>Math.abs(q.x-x)<(q.b+b)/2+4&&Math.abs(q.y-y)<16);i++)y=p.y*k+(i%2?17+(i+1)*7:-34-i*6);gz.push({x,y,b});c.strokeStyle='#08080a';c.lineWidth=4;c.lineJoin='round';c.strokeText(p.naam,x,y);c.fillStyle='#f4f1ee';c.fillText(p.naam,x,y)}
+  const gz=[];c.textAlign='center';for(const p of S.net.plek)landmarkIn(p.t,p.x*k-21,p.y*k-30,42,34);for(const p of S.net.plek){c.font='800 12px '+FNT;const nm=vt(p.naam),b=c.measureText(nm).width;let x=klem(p.x*k,m.x*k-w/2+b/2+6,m.x*k+w/2-b/2-6),y=p.y*k+17;for(let i=0;i<8&&gz.some(q=>Math.abs(q.x-x)<(q.b+b)/2+4&&Math.abs(q.y-y)<16);i++)y=p.y*k+(i%2?17+(i+1)*7:-34-i*6);gz.push({x,y,b});c.strokeStyle='#08080a';c.lineWidth=4;c.lineJoin='round';c.strokeText(nm,x,y);c.fillStyle='#f4f1ee';c.fillText(nm,x,y)}
   c.save();c.translate(S.x*k,S.y*k);c.rotate(S.a);V('#08080a',15,0,-11,10,-6,0,-11,-10);V('#ffb81f',12,0,-8,7,-4,0,-8,-7);c.restore()}});c=oud}
 
 let hudT=0;
 function hud(){
- $('riel').textContent=nl(S.riel);$('snel').textContent=`${Math.round(S.v*2.9)} km/u`;[...$('deuken').children].forEach((e,i)=>e.className=i<S.nog?'':'weg');$('deuken').setAttribute('aria-label',`Nog ${S.nog} van 3 levens`);
- const d=S.doel,m=Math.round(S.route.len/5)*5;$('ritkop').textContent=d.soort=='op'?`Haal op: ${d.wie.n}`:`Naar: ${d.naam}`;$('ritsub').textContent=`${m} m${d.soort=='af'?` · fooi ${Math.round(fooi()*100)}%`:' · volg de oranje pijlen'}`;
+ $('riel').textContent=nl(S.riel);$('snel').textContent=vt('{0} km/u',Math.round(S.v*2.9));[...$('deuken').children].forEach((e,i)=>e.className=i<S.nog?'':'weg');$('deuken').setAttribute('aria-label',vt('Nog {0} van 3 levens',S.nog));
+ const d=S.doel,m=Math.round(S.route.len/5)*5;$('ritkop').textContent=d.soort=='op'?vt('Haal op: {0}',vt(d.wie.n)):vt('Naar: {0}',vt(d.naam));$('ritsub').textContent=d.soort=='af'?vt('{0} m · fooi {1}%',m,Math.round(fooi()*100)):vt('{0} m · volg de oranje pijlen',m);
  if(S.beeld!=d){S.beeld=d;const e=$('ritbeeld'),z=Math.min(2,devicePixelRatio||1),oud=c;e.width=66*z;e.height=54*z;c=e.getContext('2d');c.scale(z,z);if(d.soort=='af')landmarkIn(d.t,1,1,64,51);else{c.translate(30,52);c.scale(25,25);mens(d.wie.c,d.wie.h,.2,1)}c=oud}const b=$('balk');b.hidden=!S.klant;b.firstChild.style.width=klem(S.grip,0,100)+'%';b.firstChild.style.background=S.grip>55?'#8bd63a':S.grip>28?'#ffb81f':'#ff3a12';
- const n=S.net.S[S.q.i].naam;if(n!=S.straat){S.nw=S.nw==n?(S.straat=n,$('straat').textContent=n,null):n}mini()
+ const ruw=S.net.S[S.q.i].naam,n=/^(Street|National|Route \d|Road)/.test(ruw)||!W_[ruw]?ruw:vt(ruw);if(n!=S.straat){S.nw=S.nw==n?(S.straat=n,$('straat').textContent=n,null):n}mini()
 }
 function lus(n){
  requestAnimationFrame(lus);if(stand=='menu')return;const dt=Math.min(.045,(n-vorig)/1000||.016);vorig=n;
  if(stand=='rijdt'){stap(dt);teken();if((hudT-=dt)<0){hudT=.09;hud()}}
  motorStand(S?S.v:0,stand=='rijdt')
 }
-function toonScherm(kop,geld,tekst,record,door){$('s-kh').textContent=S.stad.kh;$('s-kop').textContent=kop;$('s-geld').textContent=geld;$('s-tekst').textContent=tekst;$('s-record').textContent=record;$('s-door').textContent=door;$('scherm').hidden=false;$('s-door').focus({preventScroll:true})}
+function toonScherm(kop,geld,tekst,record,door){$('s-kh').textContent=taal=='km'?S.stad.naam:S.stad.kh;$('s-kop').textContent=kop;$('s-geld').textContent=geld;$('s-tekst').textContent=tekst;$('s-record').textContent=record;$('s-door').textContent=door;$('scherm').hidden=false;$('s-door').focus({preventScroll:true})}
 function einde(){
  stand='klaar';loslaten();teken();hud();GEL.einde();const oud=+haal('record2-'+S.stad.id)||0,nw=S.riel>oud;if(nw)bewaar('record2-'+S.stad.id,S.riel);
  const oordeel=S.gebracht==0?'Niemand is aangekomen. Ook jij niet.':S.kwijt>S.gebracht?'Je raakt meer klanten kwijt dan je wegbrengt. Bijzonder verdienmodel.':S.gebracht<4?'Een begin. De familie eet vanavond rijst.':S.gebracht<9?'Je naam gaat rond op de markt. Meestal positief.':'Legende. Er komt een standbeeld, met deuk.';
- setTimeout(()=>{if(stand=='klaar')toonScherm('Total loss',`${nl(S.riel)} riel`,`Ongeveer ${(S.riel/4000).toLocaleString('nl-NL',{style:'currency',currency:'USD'})}. ${S.gebracht} ${S.gebracht==1?'klant':'klanten'} weggebracht, ${S.kwijt} verloren. ${oordeel}`,nw?'Nieuw record in deze stad!':`Record: ${nl(oud)} riel`,'Nog een keer')},900)
+ setTimeout(()=>{if(stand=='klaar')eindScherm()},900);S.eind=[oordeel,nw,oud]
 }
-function start(stad){startGeluid();if(S&&S.stad!=stad)lcache.clear();$('menu').hidden=true;$('spel').hidden=false;$('scherm').hidden=$('atlas').hidden=true;scrollTo(0,0);maat();loslaten();$('straat').textContent='';nieuw(stad);stand='rijdt';vorig=performance.now();roep(stad.naam,1500);hud()}
-function pauzeer(){if(stand!='rijdt')return;stand='pauze';loslaten();toonScherm('Pauze',`${nl(S.riel)} riel`,'De motor loopt nog. De klant ook, als je te lang wacht.','','Verder rijden')}
+function eindScherm(){const[o,nw,oud]=S.eind;toonScherm(vt('Total loss'),vt('{0} riel',nl(S.riel)),vt('Ongeveer {0}. Weggebracht: {1}. Verloren: {2}.',(S.riel/4000).toLocaleString(LOC[taal],{style:'currency',currency:'USD'}),S.gebracht,S.kwijt)+' '+vt(o),nw?vt('Nieuw record in deze stad!'):vt('Record: {0} riel',nl(oud)),vt('Nog een keer'))}
+const pauzeScherm=()=>toonScherm(vt('Pauze'),vt('{0} riel',nl(S.riel)),vt('De motor loopt nog. De klant ook, als je te lang wacht.'),'',vt('Verder rijden'));
+function start(stad){startGeluid();if(S&&S.stad!=stad)lcache.clear();$('menu').hidden=true;$('spel').hidden=false;$('scherm').hidden=$('atlas').hidden=true;scrollTo(0,0);maat();loslaten();$('straat').textContent='';nieuw(stad);stand='rijdt';vorig=performance.now();roep(stadNaam(stad),1500);hud()}
+function pauzeer(){if(stand!='rijdt')return;stand='pauze';loslaten();pauzeScherm()}
 function verder(){stand='rijdt';$('scherm').hidden=$('atlas').hidden=true;vorig=performance.now()}
 function menu(){stand='menu';$('spel').hidden=true;$('menu').hidden=false;motorStand(0,false);kaarten()}
 $('s-door').onclick=()=>stand=='pauze'?verder():start(S.stad);$('s-menu').onclick=menu;$('pauze').onclick=pauzeer;
-$('mini').onclick=()=>{if(stand!='rijdt')return;stand='pauze';loslaten();$('a-kop').textContent=S.stad.naam;$('atlas').hidden=false;groteKaart()};$('a-dicht').onclick=verder;
-$('geluid').onclick=()=>{stil=!stil;bewaar('stil',stil?1:0);if(stil)GEL.toetUit();else startGeluid();knopGeluid()};knopGeluid();
+$('mini').onclick=()=>{if(stand!='rijdt')return;stand='pauze';loslaten();$('a-kop').textContent=stadNaam(S.stad);$('atlas').hidden=false;groteKaart()};$('a-dicht').onclick=verder;
+const wisselGeluid=()=>{stil=!stil;bewaar('stil',stil?1:0);if(stil)GEL.toetUit();else startGeluid();knopGeluid();$('g-stand').textContent=vt(stil?'Uit':'Aan')};$('geluid').onclick=$('g-knop').onclick=wisselGeluid;knopGeluid();
+let terugNaar=null;function instellingen(e){terugNaar=e.currentTarget;$('instel').hidden=false;$('taalkeus').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+function sluitInstel(){$('instel').hidden=true;terugNaar?.focus?.({preventScroll:true})}
+$('tandwiel').onclick=$('s-instel').onclick=instellingen;$('i-dicht').onclick=sluitInstel;addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('instel').hidden)sluitInstel()});
+$('taalkeus').onclick=e=>{const b=e.target.closest('button');if(!b)return;zetTaal(b.dataset.k);$('taalkeus').querySelector('[aria-pressed=true]').focus({preventScroll:true});if(stand=='menu')kaarten();else{S.straat='';S.nw=null;if(stand=='pauze')pauzeScherm();else if(stand=='klaar'&&S.eind)eindScherm();$('roep').classList.remove('aan');hud();hud();$('taalkeus').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
 
 /* ---------- bediening ---------- */
 let vinger=null,vx0=0;function loslaten(){vinger=null;links=rechts=duim=0;remt=false;GEL.toetUit();for(const i of['rem','toet','k-links','k-rechts'])$(i).classList.remove('in');$('stuur').hidden=true}
@@ -671,9 +767,9 @@ function plaatjes(){
   let g=c.createLinearGradient(0,h*.35,0,h);g.addColorStop(0,'#08080a00');g.addColorStop(.8,'#08080af2');c.fillStyle=g;c.fillRect(0,0,w,h);g=c.createRadialGradient(w*.8,h*.7,0,w*.8,h*.7,h*.85);g.addColorStop(0,'#08080ae0');g.addColorStop(1,'#08080a00');c.fillStyle=g;c.fillRect(0,0,w,h);
   const[p,q,y]=POSTER[s.id];c.save();c.translate(w-Math.min(92,w*.23),h-26+y);c.scale(q*h/150,q*h/150);{const v=lplaat(p),b=Math.min(w*.4,150),H=h-22;c.restore();c.save();landmarkIn(p,w-b-10,12,b,H-6)}c.restore()}))
 }
-function kaarten(){$('kaarten').innerHTML=STEDEN.map((s,i)=>{const r=+haal('record2-'+s.id)||0;return`<button class="kaart" data-i="${i}"><canvas id="k${i}" aria-hidden="true"></canvas><span class="tx"><span class="kh" lang="km">${s.kh}</span><span class="n">${s.naam}</span><span class="w">${s.weetje}</span></span>${r?`<span class="r">${nl(r)} riel</span>`:''}</button>`}).join('');plaatjes()}
+function kaarten(){$('kaarten').innerHTML=STEDEN.map((s,i)=>{const r=+haal('record2-'+s.id)||0;return`<button class="kaart" data-i="${i}"><canvas id="k${i}" aria-hidden="true"></canvas><span class="tx">${taal=='km'?`<span class="n">${s.kh}</span>`:`<span class="kh" lang="km">${s.kh}</span><span class="n">${s.naam}</span>`}<span class="w">${vt(s.weetje)}</span></span>${r?`<span class="r">${vt('{0} riel',nl(r))}</span>`:''}</button>`}).join('');plaatjes()}
 $('kaarten').addEventListener('click',e=>{const k=e.target.closest('.kaart');if(k)start(STEDEN[+k.dataset.i])});
-kaarten();document.fonts?.ready.then(()=>{if(stand=='menu')plaatjes()});requestAnimationFrame(lus);
+leesTeksten();zetTaal(taal);kaarten();document.fonts?.ready.then(()=>{if(stand=='menu')plaatjes()});requestAnimationFrame(lus);
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
