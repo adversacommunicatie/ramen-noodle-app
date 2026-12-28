@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tuktuk Chaos</title>
+<meta name="description" content="Tuktukspel door Phnom Penh, Battambang, Siem Reap, Kampot en Sihanoukville, over de echte straten en langs de echte landmarks.">
+<meta name="theme-color" content="#08080a">
+<meta name="apple-mobile-web-app-title" content="Tuktuk Chaos">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>@font-face{font-family:Montserrat;font-weight:100 900;font-display:swap;src:url(montserrat.woff2) format('woff2')}@font-face{font-family:Koulen;font-display:swap;src:url(koulen.woff2) format('woff2');unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}</style>
+<style>
+:root{color-scheme:dark;--bg:#08080a;--ink:#f4f1ee;--zacht:#b5aeaa;--vlak:#19191c;--lijn:#343236;--rood:#ff6a00;--geel:#ffb81f;--groen:#8bd63a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,"Noto Sans Khmer",system-ui,sans-serif;overflow-x:clip}
+.b{max-width:980px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;font-weight:800;text-transform:uppercase}h1{font-size:clamp(38px,9vw,68px)}h2{font-size:32px}
+.kh{font-family:Koulen,"Noto Sans Khmer",Montserrat,sans-serif;font-weight:400;line-height:1.6;color:var(--geel)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none;-webkit-tap-highlight-color:transparent}
+.k{background:var(--rood);color:#08080a;font-weight:800;padding:12px 22px;border-radius:6px;font-size:17px}.k.o{background:var(--vlak);color:var(--ink);font-weight:600}
+:focus-visible{outline:3px solid var(--geel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="menu">
+<style>
+.held{background:radial-gradient(60% 90% at 100% 10%,#e3260b 0,#8c1404 32%,#0000 76%),radial-gradient(60% 80% at 0 108%,#ff7a00 0,#a82a02 35%,#0000 80%),#08080a;overflow:hidden}
+.held .b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:8px;padding-block:22px 18px}
+.held .kh{font-size:clamp(26px,5vw,38px)}
+.held p{margin-top:12px;max-width:32ch}
+.held img{width:100%;aspect-ratio:1;max-width:340px;justify-self:center;border-radius:22.5%;box-shadow:0 14px 50px #000}
+.steden{padding-block:26px 12px}
+.steden h2{font-size:22px;margin-bottom:14px}
+#kaarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.kaart{position:relative;display:block;width:100%;padding:0;border-radius:6px;overflow:hidden;text-align:left;background:var(--vlak)}
+.kaart canvas{display:block;width:100%;height:158px}
+.kaart .tx{position:absolute;left:16px;right:min(44%,170px);bottom:10px;text-shadow:0 1px 6px #000,0 0 14px #000}.kaart .tx span{display:block}
+.kaart .n{font-weight:800;font-size:23px;text-transform:uppercase;line-height:1.1}
+.kaart .kh{font-size:18px}
+.kaart .w{font-size:14px;line-height:1.35;margin-top:3px}
+.kaart .r{position:absolute;right:10px;top:10px;background:var(--geel);color:#08080a;text-shadow:none;border-radius:4px;font-size:13px;font-weight:800;padding:2px 8px}
+.uitleg{padding-block:20px 44px}
+.uitleg h2{font-size:22px;margin-bottom:10px}
+.uitleg ul{margin:0;padding-left:20px;max-width:62ch}.uitleg li{margin-block:7px}
+.uitleg li::marker{color:var(--rood)}
+.bron{color:var(--zacht);font-size:14px;margin-top:18px;max-width:62ch}.bron a{color:#ff9a3d}
+</style>
+<header class="held"><div class="b"><div><span class="kh" lang="km">តុកតុក</span><h1>Tuktuk Chaos</h1><p>Breng je klanten op tijd weg. Heel wegbrengen mag ook.</p></div><img id="held" alt="Een tuktuk met vlammen uit het dak, met de torens van Angkor Wat" src="kop.jpg"></div></header>
+<section class="steden b"><h2>Kies je stad</h2><div id="kaarten"></div></section>
+<section class="uitleg b"><h2>Zo rijd je</h2><ul>
+<li><b>Sturen:</b> houd de pijlknoppen onderin ingedrukt, of zet je duim op de weg en schuif. Pijltjestoetsen werken ook. Gas geven doet hij zelf.</li>
+<li><b>Klant ophalen:</b> volg de oranje pijlen op het asfalt en rijd door de cirkel.</li>
+<li><b>Wegbrengen:</b> volg de groene pijlen naar de bestemming. Bovenin zie je een plaatje van het gebouw dat je zoekt. Een andere straat kiezen mag, de route past zich aan. Hoe vlotter, hoe meer fooi.</li>
+<li><b>Houvast:</b> wilde bochten, stoepranden en kuilen kosten je klant zijn grip. Is die op, dan ben je hem kwijt. Letterlijk.</li>
+<li><b>Toeter:</b> honden, kippen, apen en brommers gaan opzij. Koeien niet.</li>
+<li><b>Kaart:</b> tik onderweg op het kaartje voor de hele stad met alle landmarks.</li>
+<li><b>Schade:</b> na drie deuken is het klaar. Een jasmijnkrans haalt er een deuk uit.</li>
+</ul>
+<p class="bron">Hoofdstraten en rivieren zijn overgetrokken van <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © OpenStreetMap-bijdragers. Kleine straten ontbreken en de afstanden zijn verkleind, anders ben je een half uur onderweg naar Angkor Wat.</p></section>
+</main>
+
+<div id="spel" hidden>
+<style>
+#spel{position:fixed;inset:0;background:#08080a;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+#doek{position:absolute;inset:0;margin:auto;width:100%;max-width:620px;height:100%;touch-action:none}
+.laag{position:absolute;inset:0;margin:auto;width:100%;max-width:620px;pointer-events:none}
+.laag button{pointer-events:auto}
+.top{position:absolute;inset:8px 10px auto;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.geld{font-weight:800;font-size:25px;line-height:1.1;text-shadow:0 1px 6px #000}
+.geld small{display:block;font-size:14px;font-weight:600;color:var(--geel)}
+.top .kn{display:flex;gap:8px}
+.top .kn button{background:#08080ac9;border-radius:6px;width:46px;height:46px;display:grid;place-items:center}
+.top svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#deuken{display:flex;gap:5px;margin-top:7px}
+#deuken i{width:22px;height:9px;border-radius:3px;background:var(--rood)}#deuken i.weg{background:#5a5557}
+#rit{position:absolute;left:10px;right:10px;top:84px;background:#08080ad9;border-radius:6px;padding:9px 13px;font-size:15px;line-height:1.35}
+#rit b{display:block;font-size:16px}
+#balk{height:8px;border-radius:4px;background:#3b3638;margin-top:7px;overflow:hidden}#balk i{display:block;height:100%;width:100%;background:var(--groen)}
+#straat{position:absolute;left:0;right:0;bottom:calc(170px + env(safe-area-inset-bottom,0px));text-align:center;font-size:14px;font-weight:800;text-shadow:0 1px 5px #000,0 0 10px #000}
+#mini{width:min(38vw,200px);height:112px;border-radius:12px;border:3px solid #5a4a44;pointer-events:auto;cursor:pointer}
+#rit{display:flex;gap:12px;align-items:center;padding:8px 12px 8px 8px!important}#rit>div{flex:1}#ritbeeld{width:66px;height:54px;flex:none;border-radius:4px;background:#3a1408}
+.kol{display:flex;flex-direction:column;gap:9px}.kol button{height:50px!important;width:min(25vw,104px)!important}.kol .pijl{height:92px!important;border-color:#f4f1ee!important}.kol .pijl.in{background:#f4f1ee!important}.pijl svg{width:46px;height:46px;fill:currentColor;display:block;margin:auto;pointer-events:none}
+#stuur{position:absolute;width:124px;height:44px;margin:-22px 0 0 -62px;border-radius:22px;border:2px solid #f4f1ee66;background:#08080a55}
+#stuur i{position:absolute;left:42px;top:2px;width:36px;height:36px;border-radius:50%;background:#ff6a00cc}
+#atlas{position:absolute;inset:0;background:#0d0c0e;display:flex;flex-direction:column;pointer-events:auto}
+#atlas header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;gap:10px}#atlas canvas{flex:1;width:100%;min-height:0}#atlas small{padding:8px 14px 12px;color:var(--zacht);font-size:13px}#atlas h2{font-size:22px}
+#roep{position:absolute;left:14px;right:14px;top:29%;text-align:center;font-weight:800;font-size:20px;line-height:1.2;text-shadow:0 2px 8px #000,0 0 18px #000;color:var(--geel);opacity:0;transition:opacity .18s}
+#roep.aan{opacity:1}
+.onder{align-items:flex-end;position:absolute;inset:auto 12px calc(14px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between}
+.onder button{width:min(23vw,88px);height:74px;border-radius:12px;font-weight:800;font-size:16px;background:#08080ac9;border:3px solid var(--rood);touch-action:none;-webkit-touch-callout:none}
+.onder #toet{border-color:var(--geel)}
+.onder button.in{background:var(--rood);color:#08080a}.onder #toet.in{background:var(--geel)}
+#scherm{position:absolute;inset:0;background:radial-gradient(90% 50% at 100% 0,#a81d06e6 0,#0000 80%),radial-gradient(90% 45% at 0 100%,#c24a00d9 0,#0000 80%),#08080af0;display:grid;align-content:center;padding:24px;pointer-events:auto;overflow:auto}
+#scherm div{width:100%;max-width:440px;margin:auto}
+#scherm .bedrag{font-weight:800;font-size:clamp(40px,12vw,58px);line-height:1.05;color:var(--geel);margin-top:12px}
+#scherm p{margin-top:10px}#scherm .rij{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#scherm .rij button{flex:1 1 150px}
+</style>
+<canvas id="doek" aria-label="Speelveld"></canvas>
+<div class="laag">
+<div class="top"><div class="geld"><span id="riel">0</span> riel<small id="snel"></small><div id="deuken" role="img" aria-label="Drie levens"><i></i><i></i><i></i></div></div>
+<div class="kn"><button id="geluid" aria-label="Geluid aan of uit"></button><button id="pauze" aria-label="Pauze"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
+<div id="rit"><canvas id="ritbeeld" aria-hidden="true"></canvas><div><b id="ritkop"></b><span id="ritsub"></span><div id="balk"><i></i></div></div></div>
+<div id="roep" role="status"></div>
+<div id="straat"></div><div id="stuur" hidden><i></i></div>
+<div class="onder"><div class="kol"><button id="rem">Rem</button><button id="k-links" class="pijl" aria-label="Naar links sturen"><svg viewBox="0 0 24 24"><path d="M15 4L6 12l9 8z"/></svg></button></div><canvas id="mini" role="button" aria-label="Open de plattegrond van de stad"></canvas><div class="kol"><button id="toet">Toeter</button><button id="k-rechts" class="pijl" aria-label="Naar rechts sturen"><svg viewBox="0 0 24 24"><path d="M9 4l9 8-9 8z"/></svg></button></div></div>
+<div id="atlas" hidden><header><h2 id="a-kop"></h2><button class="k" id="a-dicht">Terug</button></header><canvas id="kaartdoek" aria-label="Plattegrond van de stad met landmarks en je route"></canvas><small>Kaart: © OpenStreetMap-bijdragers</small></div>
+<div id="scherm" hidden><div><span class="kh" id="s-kh" lang="km"></span><h2 id="s-kop"></h2><div class="bedrag" id="s-geld"></div><p id="s-tekst"></p><p id="s-record"></p><div class="rij"><button class="k" id="s-door"></button><button class="k o" id="s-menu">Andere stad</button></div></div></div>
+</div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.random,kies=a=>a[Math.floor(R()*a.length)],klem=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nl=n=>Math.round(n).toLocaleString('nl-NL');
+const hash=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s)};
+const rustig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bewaar=(k,v)=>{try{localStorage.setItem('tuktuk-'+k,v)}catch{}},haal=k=>{try{return localStorage.getItem('tuktuk-'+k)}catch{return null}};
+
+/* ---------- steden: hoofdstraten overgetrokken van OpenStreetMap (kaartpixels: x = oost, y = zuid) ----------
+   straat: 'naam|breedte|x,y x,y ...'   f = spelmeters per kaartpixel   breedte 2 = boulevard, 1 = straat */
+const STEDEN=[
+{id:'phnom-penh',naam:'Phnom Penh',kh:'ភ្នំពេញ',weetje:'Boulevards, spitsuur en SUV’s met voorrang.',f:2.5,start:[560,400],kern:[640,480,420],
+ lucht:['#120409','#5c0d08','#d8420a'],berm:'#241c1d',weg:'#3b363d',
+ rand:['pand','pand','pand','pand','kraam','lamp','flat','palm'],buiten:['pand','palm','flat','lamp'],
+ gevaar:['suv','suv','suv','brommer','brommer','brommer','brommer','hond','kuil','kar'],
+ straten:['Norodom Boulevard|2|656,213 660,280 768,655 784,695 765,945','Monivong Boulevard|2|497,55 540,295 590,667 632,950 646,1040','Sihanouk Boulevard|2|318,638 400,670 590,667 768,655 932,652 1055,641','Russian Federation Boulevard|2|350,305 540,295','Kramuon Sar|2|540,295 657,276 795,268','Sisowath Quay|2|560,55 625,115 690,180 745,225 800,290 832,380 868,440 922,520 932,652','Charles de Gaulle Boulevard|2|600,365 540,405 390,525 318,638','Monireth Boulevard|2|318,638 165,762 75,850','Mao Tse Toung Boulevard|2|130,487 165,762 400,935 432,948 632,950 765,945 795,944','Sothearos Boulevard|2|820,372 850,440 886,535 885,655 847,790 832,905 795,944','Nehru Boulevard|1|277,487 300,610 318,638','Kampuchea Krom Boulevard|1|350,376 552,352','Street 63|1|612,366 692,660 702,945','Street 51|1|668,428 730,657 737,946','Street 178|1|565,472 700,428 835,396','Street 240|1|735,562 886,533','Street 360|1|400,862 618,838 777,815','Street 163|1|432,668 432,948 440,1030 478,1030 480,950','Street 106|1|535,264 657,245 738,218','Street 92|1|516,160 656,170','Street 102|1|656,187 700,188','Koh Pich|1|932,652 935,750 1010,778 1100,778 1100,650 1055,641','Street 130|1|552,352 640,332 815,322','Exhibition Street|1|350,130 366,376 390,525'],
+ rotondes:[[656,187,24,17],[768,655,9,3.6]],
+ water:[[[600,0],[640,55],[708,165],[762,225],[820,290],[852,380],[888,440],[946,520],[952,622],[1010,628],[1095,612],[1150,640],[1165,700],[1165,1100],[1500,1100],[1500,0]]],land:[[[750,0],[895,220],[955,360],[1000,385],[1040,370],[1080,220],[1130,0]]],rivieren:[],
+ plekken:[['Wat Phnom','watphnom',656,187],['Centrale Markt','centrale',600,343],['Koninklijk Paleis','paleis',838,484],['Onafhankelijkheidsmonument','onafh',768,655],['Nationaal Museum','museum',790,428],['Olympisch Stadion','stadion',392,615],['Koninklijk Station','station',512,274],['Russische Markt','markt',459,1010],['Vattanac-toren','vattanac',527,240],['Koh Pich','flats',1062,725]]},
+
+{id:'battambang',naam:'Battambang',kh:'បាត់ដំបង',weetje:'Koloniale gevels en een bamboetrein.',f:2.5,start:[640,480],kern:[650,520,200],
+ lucht:['#1b0507','#8c1d05','#ff8a12'],berm:'#232a14',weg:'#46352c',
+ rand:['koloniaal','koloniaal','koloniaal','kraam','lamp','palm','pand'],buiten:['palm','rijst','rijst','rijst','hut','boom'],
+ gevaar:['koe','koe','koe','kip','kip','hond','kuil','kuil','brommer','brommer','brommer','kar'],
+ straten:['National Highway 5|2|350,305 537,280 710,318 855,385 890,690 1040,731 1200,790','National Road 57|2|537,280 505,450 480,560 497,695 523,836','Street 1|2|705,318 688,420 664,520 657,600 686,658 703,760 625,828','Street 135|2|497,695 560,700 686,658 768,640 840,665 890,690','Street 153|2|625,828 523,836 420,850 340,900 250,985','Street 154|1|523,836 533,950','Street 2|1|674,310 655,440 640,560 632,602','Street 3|1|640,303 610,545 600,596','Street 123|1|565,512 662,527 805,560 877,570','Street 113|1|512,400 688,420','Street 121|1|505,455 667,490','Street 127|1|482,572 657,602','Street 159D|1|742,335 728,440 706,540 712,610 728,648 756,720 736,820 768,905','Street 203|1|722,480 868,500','Street 400|1|480,560 390,548 100,520 65,560','Battambang Bypass|1|65,560 60,680 40,720 62,872 250,858 420,850','Street 302|1|840,665 768,905','Street 616|1|855,385 940,380 1010,300 1020,130','Road Number 1|1|625,828 700,880 740,935 768,905'],
+ rotondes:[[1040,731,9,3.4]],
+ water:[],land:[],rivieren:[[22,[1000,30],[975,120],[950,200],[925,270],[870,300],[800,297],[745,298],[718,340],[708,420],[686,500],[678,560],[692,620],[712,680],[730,740],[712,800],[728,870],[752,930],[760,1040]]],
+ spoor:[[330,342],[440,342],[520,360],[560,410],[566,490],[552,600],[533,700],[523,820],[560,885],[640,920],[770,950],[900,980]],
+ plekken:[['Station van Battambang','station',560,470],['Psar Nath','psarnath',668,452],['Gouverneurshuis','gouverneur',662,745],['Beeld van Ta Dambong','dambong',1040,731],['Wat Damrey Sar','pagode',622,570],['Oude ijzeren brug','ijzerbrug',684,533],['Universiteit','school',1135,790]]},
+
+{id:'siem-reap',naam:'Siem Reap',kh:'សៀមរាប',weetje:'Van Pub Street tot in het oerwoud.',f:2.1,start:[655,1000],kern:[680,1020,170],
+ lucht:['#1a0609','#a3260a','#ffb81f'],berm:'#1d2613',weg:'#46352d',
+ rand:['koloniaal','pand','kraam','palm','lamp','koloniaal'],buiten:['boom','boom','boom','boom','palm','ruine'],
+ gevaar:['aap','aap','toerist','toerist','brommer','brommer','brommer','hond','kuil','koe','kip'],
+ straten:['National Road 6|2|60,585 230,690 480,848 675,960 713,981 750,995 827,989 935,1003 1010,1010','Sivutha Boulevard|2|675,960 650,1013 641,1092 591,1133 556,1215','Charles de Gaulle Boulevard|2|719,956 727,885 742,804 770,620 795,441','Oude Angkorweg|2|678,956 713,804 732,690 718,560 690,435 668,410 672,342 711,340 711,203 709,41','Kleine Circuit|1|690,435 795,441 873,443 875,389 954,356 1012,348 1117,308 1186,267 1210,194 1210,133 1010,141 1007,-17 987,-34 873,-30 718,-28 707,13','Route 60|1|742,804 800,806 940,808 1090,808','Route Noord-Zuid|1|1012,348 1012,500 942,690 940,808 943,1003','Vliegveldweg|1|549,371 672,371','Phum Treang|1|549,371 560,560 573,712 583,908','Street 30|1|573,730 729,757','Koninklijke Tuinen|1|675,960 719,956 713,981','Pokambor Avenue|1|713,981 704,1015 687,1060 668,1083 641,1092','Pub Street|1|644,1064 685,1064','7 Makara|1|668,1083 778,1127 840,1150 916,1178','Wat Bo Road|1|735,990 721,1048 704,1097','Route naar het oosten|1|827,989 820,1040 778,1127','Bamboo Street|1|704,1097 690,1160 556,1215'],
+ rotondes:[[707,27,14,9]],
+ water:[[[714,304],[874,304],[874,438],[714,438]],[[1218,137],[1304,129],[1308,173],[1218,178]]],land:[[[731,323],[857,323],[857,421],[731,421]]],
+ rivieren:[[11,[527,-143],[877,-146],[879,198],[535,202],[527,-143]],[7,[955,-150],[955,350],[950,440],[890,610],[850,700],[800,806],[764,877],[740,938],[717,999],[697,1056],[676,1088],[640,1121],[652,1170],[632,1226]]],
+ plekken:[['Angkor Wat','angkor',742,381],['De Bayon','bayon',707,27],['Ta Prohm','taprohm',1035,102],['Ta Keo','takeo',985,-10],['Phnom Bakheng','bakheng',686,250],['Pub Street','pubstreet',664,1056],['Oude Markt','markt',659,1078],['Angkor Nationaal Museum','museum',712,900]]},
+
+{id:'kampot',naam:'Kampot',kh:'កំពត',weetje:'Rivier, zout en een rotonde met een doerian.',f:2.5,start:[620,470],kern:[680,520,190],
+ lucht:['#0b0a0c','#5a1606','#f0660c'],berm:'#1a2616',weg:'#403835',
+ rand:['koloniaal','koloniaal','koloniaal','palm','lamp','kraam','hut'],buiten:['palm','peper','peper','rijst','hut','boom'],
+ gevaar:['doerian','doerian','doerian','koe','koe','hond','hond','brommer','brommer','kuil','kip'],
+ straten:['National Road 3|2|728,40 715,180 698,330 580,385 470,440 440,480 449,590 360,790 290,945','Street 729|2|698,330 685,487','Street 707|2|685,487 745,525 840,573','National Road 33|2|840,573 1020,535 1180,504','Rivierboulevard|1|497,265 545,392 590,490 620,560 645,650 665,705 720,735 820,825 885,875','Old Bridge|1|449,590 540,550 610,518 685,487','Street 724|1|617,553 745,512','Street 730|1|643,602 712,576 790,545','Street 701|1|699,345 745,512 782,600 812,682','Street 731|1|685,487 675,592 668,706','Ringweg|1|840,573 848,630 812,682 770,715 712,730','Oostelijke weg|1|1000,40 1060,110 1110,150 1115,330 1117,517','Noorderweg|1|702,315 862,315 1115,315','Stationsweg|1|862,315 860,115 722,112','Dragon Street|1|452,455 540,550','Trauy Koh Road|1|449,500 500,620 575,745 660,940','Noordelijke oever|1|497,265 560,205 716,170','Zoutweg|1|660,940 500,860 368,775'],
+ rotondes:[[685,487,10,4]],
+ water:[],land:[],rivieren:[[52,[362,20],[370,180],[410,290],[485,395],[545,470],[580,560],[612,640],[622,690],[680,762],[760,825],[840,900],[900,950],[1010,1010]],[26,[625,715],[560,740],[430,762],[410,800],[455,870],[490,1000]]],
+ plekken:[['Doerianrotonde','doerian',685,487],['Oude Brug','brug',578,533],['Provinciaal Museum','gouverneur',652,694],['Station van Kampot','station',860,100],['Samaki-markt','psarnath',660,364],['Oude Vismarkt','centrale2',630,580],['Zoutvelden','zout',668,955]]},
+
+{id:'sihanoukville',naam:'Sihanoukville',kh:'ព្រះសីហនុ',weetje:'Zee, casino’s en meer kuil dan weg.',f:2.2,start:[620,455],kern:[640,480,260],
+ lucht:['#14040c','#7c0f1c','#ff5a1f'],berm:'#372d23',weg:'#434040',
+ rand:['flat','flat','bouw','bouw','pand','palm','lamp'],buiten:['palm','palm','bouw','hut','boom'],
+ gevaar:['kuil','kuil','kuil','kuil','truck','truck','suv','suv','brommer','brommer','hond','kar'],
+ straten:['National Road 4|2|1200,590 975,370 920,347 800,345 715,268 600,260','Ekareach Street|2|412,290 483,395 540,442 640,462 700,485 752,580 678,632','Mittapheap Kampuchea Soviet|2|600,260 575,320 483,395','Mittapheap Street|2|703,453 840,490 960,555 985,620 955,756 990,900 975,965','Preah Sihanouk Street|1|800,345 725,360 703,453 700,485','Boray Kamakor|1|575,320 585,375 650,440 703,453','2 Thnou Street|2|540,442 420,605','Tola Street|1|420,605 460,640 510,625 530,597 570,600 600,625 592,668 640,632 678,632','Serendipity Street|1|678,632 655,668','Occheuteal Street|1|655,668 760,770 880,912','Santipheap Street|2|678,632 780,735 875,835 955,756','Havenweg|1|600,260 535,250 430,257 412,290','Kustweg|1|412,290 397,365 368,430 372,520 420,605','7 Makara Street|1|693,515 752,625 790,650 830,600 840,490','Route Oost|1|955,756 1172,765 1175,566','Otres Street|1|880,912 975,965','Kuch Asia Street|1|505,490 612,522 606,625'],
+ rotondes:[[678,632,10,4.2]],
+ water:[[[600,-100],[610,150],[560,170],[520,180],[440,178],[408,240],[393,330],[350,425],[300,495],[340,560],[400,608],[435,645],[430,690],[400,725],[430,735],[470,662],[540,650],[580,680],[600,715],[650,688],[752,782],[850,900],[900,960],[930,1100],[-300,1100],[-300,-100]]],land:[],rivieren:[],
+ plekken:[['Gouden Leeuwen','leeuwen',678,632],['De haven','haven',490,232],['Independence Hotel','hotel',402,592],['Serendipity Beach','strand',645,684],['Wat Leu','pagode',686,372],['Phsar Leu','markt',722,548],['Otres Beach','strand',905,935]]}];
+
+const KLANTEN=[
+{n:'Backpacker',c:'#8bd63a',h:'#d9a15f',z:'“Is dit de bus?”'},
+{n:'Oma met twee kippen',c:'#e8456b',h:'#e8e2dc',z:'“De kippen betalen niet.”'},
+{n:'Zakenman met haast',c:'#e9e6e2',h:'#2a2020',z:'“Ik had er al moeten zijn.”'},
+{n:'Influencer',c:'#ff8ad0',h:'#ffd45e',z:'“Mag het nog een keer, maar dan met zonsondergang?”'},
+{n:'Nederlander',c:'#ff7a1a',h:'#c9a271',z:'“Kan het ook voor de helft?”'},
+{n:'Marktvrouw met vis',c:'#37b6c4',h:'#1f1718',z:'“Rijden. De vis wordt warm.”'},
+{n:'Yogalerares',c:'#b48cff',h:'#7a4a2c',z:'“Ik voel hier veel energie.”'},
+{n:'Kok met een wok',c:'#f4f1ee',h:'#f4f1ee',z:'“Het vuur staat nog aan.”'}];
+const KREET={
+ suv:['De SUV heeft niets gemerkt.','Die had voorrang. Die heeft altijd voorrang.'],
+ brommer:['Sorry! Sorry! Sorry!','Vijf man en een koelkast. Nu vier man.'],
+ hond:['De hond slaapt gewoon door.','Woef. Dat was een deuk.'],
+ kip:['Tok.','Kip ontsnapt. Waardigheid niet.'],
+ kuil:['Dat was geen kuil, dat was een zwembad.','Daar ging je vering.'],
+ kar:['Gratis noedels voor iedereen.','Je hebt nu loempia in je radiator.'],
+ koe:['De koe kijkt je teleurgesteld aan.','Koe 1, tuktuk 0.'],
+ trein:['Zelfs bamboe wint van jou.','De bamboetrein was op tijd. Jij ook, helaas.'],
+ aap:['De aap heeft je geld!'],
+ toerist:['Selfie mislukt.','Hij wilde je toch al op de foto.'],
+ doerian:['Nu ruik je er ook naar.','Doerian in je grille. Veel sterkte.'],
+ truck:['Bouwverkeer. Bouwt vooral deuken.','De vrachtwagen is nog heel.']};
+
+/* ---------- tekenhulp (1 eenheid = 1 meter, voeten op y=0) ---------- */
+let c;
+const B=(k,x,y,w,h,r=0)=>{c.fillStyle=k;c.beginPath();r?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);c.fill()};
+const E=(k,x,y,a,b=a,rot=0)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,rot,0,7);c.fill()};
+const V=(k,...p)=>{c.fillStyle=k;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.closePath();c.fill()};
+const L=(k,w,...p)=>{c.strokeStyle=k;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.stroke()};
+const schaduw=w=>E('#0007',0,0,w,.13);
+
+function mens(k,h,t,zwaai){ // staand poppetje
+ L('#241c1c',.17,-.11,-.75,-.12,-.05);L('#241c1c',.17,.11,-.75,.12,-.05);
+ B(k,-.27,-1.35,.54,.72,.12);
+ L('#c98d5f',.12,-.27,-1.2,-.42,-.8);
+ zwaai?L('#c98d5f',.12,.27,-1.22,.5+Math.sin(t*9)*.12,-1.85):L('#c98d5f',.12,.27,-1.2,.42,-.8);
+ E('#c98d5f',0,-1.56,.2);V(h,-.23,-1.56,-.2,-1.78,0,-1.86,.2,-1.78,.23,-1.56);
+}
+function hoofdRug(x,y,k,h){B(k,x-.27,y+.12,.54,.6,.16);E('#c98d5f',x,y+.06,.13,.16);E(h,x,y-.08,.2,.22)}
+function brommerRug(k,lading,t){
+ schaduw(.5);B('#0d0c0e',-.09,-.55,.18,.55,.08);B('#3a3436',-.2,-.72,.4,.25,.08);E('#ff2d12',0,-.62,.12,.06);
+ L('#9a9498',.06,-.42,-1.02,.42,-1.02);
+ if(lading){B('#e8e2dc',-.62,-1.3,1.24,.62,.05);B('#ffb81f',-.62,-1.72,.6,.42,.04);B('#8bd63a',.02,-1.62,.56,.32,.04);L('#ff6a00',.05,-.3,-1.7,-.3,-.7);L('#ff6a00',.05,.3,-1.6,.3,-.7);E('#d8231a',0,-1.92,.23,.24)}
+ else{hoofdRug(0,-1.55,k,'#ece7e2')}
+}
+const T={
+ brommer(o,t){brommerRug(o.k,o.lading,t)},
+ tegen(o,t){schaduw(.5);B('#0d0c0e',-.09,-.5,.18,.5,.08);B(o.k,-.26,-.95,.52,.5,.12);E('#fff3c4',0,-.85,.15);E('#ffdc7a55',0,-.85,.42);L('#9a9498',.06,-.45,-1.08,.45,-1.08);B('#4a6fb0',-.28,-1.5,.56,.55,.14);E('#c98d5f',0,-1.68,.18,.2);V('#d8231a',-.23,-1.7,-.18,-1.95,.18,-1.95,.23,-1.7)},
+ suv(o){schaduw(1.15);B('#0c0b0d',-.95,-.4,.35,.4,.08);B('#0c0b0d',.6,-.4,.35,.4,.08);B('#e6e1dd',-1.05,-1.3,2.1,1.02,.16);V('#e6e1dd',-.92,-1.25,-.76,-1.95,.76,-1.95,.92,-1.25);V('#241d24',-.76,-1.28,-.64,-1.84,.64,-1.84,.76,-1.28);B('#ff2d12',-1,-1.12,.3,.2,.05);B('#ff2d12',.7,-1.12,.3,.2,.05);B('#2b4f9e',-.28,-.74,.56,.2,.03);B('#8d878a',-1.05,-.48,2.1,.12,.05)},
+ truck(){schaduw(1.3);B('#0c0b0d',-1.05,-.6,.45,.6,.1);B('#0c0b0d',.6,-.6,.45,.6,.1);B('#ffb81f',-1.25,-2.5,2.5,1.95,.08);for(let i=0;i<4;i++)B('#c77e00',-1.15+i*.62,-2.4,.12,1.75);V('#8a5a35',-1.15,-2.5,-.6,-2.95,.3,-2.8,1.15,-2.5);B('#ff2d12',-1.1,-.72,.3,.16);B('#ff2d12',.8,-.72,.3,.16)},
+ kar(){schaduw(.85);E('#0d0c0e',-.5,-.24,.24);E('#0d0c0e',.5,-.24,.24);B('#e3260b',-.78,-1.05,1.56,.75,.05);B('#ffd98a',-.7,-1.38,1.4,.33,.03);for(let i=0;i<4;i++)E('#c9822f',-.5+i*.33,-1.38,.13,.1);L('#d8d2ce',.06,-.72,-1.05,-.72,-2);L('#d8d2ce',.06,.72,-1.05,.72,-2);for(let i=0;i<6;i++)V(i%2?'#f4f1ee':'#e3260b',-.95+i*.317,-1.95,-.8+i*.267,-2.35,-.533+i*.267,-2.35,-.633+i*.317,-1.95)},
+ hond(o,t){schaduw(.55);if(o.vlucht){c.translate(0,-Math.abs(Math.sin(t*16))*.12);if(o.vx<0)c.scale(-1,1);E('#d08a45',0,-.42,.42,.2);L('#d08a45',.1,-.28,-.35,-.42,-.03);L('#d08a45',.1,.28,-.35,.42,-.03);E('#d08a45',.46,-.62,.18);L('#d08a45',.09,-.4,-.48,-.62,-.78);E('#111',.62,-.62,.05)}
+  else{E('#d08a45',0,-.2,.55,.23);E('#e2a663',.5,-.22,.22,.18);V('#8a5424',.4,-.34,.36,-.58,.55,-.38);L('#d08a45',.1,-.5,-.15,-.72,-.06);c.fillStyle='#f4f1ee';c.font='800 .34px Montserrat';const z=(t*.7)%1;c.globalAlpha*=1-z;c.fillText('z',.6+z*.2,-.55-z*.5)}},
+ kip(o,t){schaduw(.3);const h=Math.abs(Math.sin(t*12))*.1;c.translate(0,-h);if(o.vx<0)c.scale(-1,1);E('#f4f1ee',0,-.36,.3,.23);V('#ffb81f',-.25,-.4,-.52,-.72,-.12,-.5);E('#f4f1ee',.24,-.62,.14);V('#ff8a12',.36,-.65,.52,-.6,.36,-.55);E('#e3260b',.23,-.78,.09,.07);L('#ff8a12',.05,-.05,-.16,-.05,h);L('#ff8a12',.05,.08,-.16,.08,h);E('#111',.29,-.65,.03)},
+ koe(o,t){schaduw(1);if(o.vx<0)c.scale(-1,1);const s=Math.sin(t*4)*.08;for(const x of[-.65,-.42,.38,.6])L('#d8c6b0',.15,x,-.6,x+(x<0?s:-s),-.07);E('#f1e4d2',0,-.98,.92,.42);E('#a8653a',-.3,-1.05,.34,.24);E('#a8653a',.32,-.88,.2,.15);E('#f1e4d2',.5,-1.4,.28,.22);L('#f1e4d2',.4,.75,-1.15,1,-1.38);E('#f1e4d2',1.1,-1.36,.27,.19,.3);E('#e8a08c',1.3,-1.26,.12,.12);L('#fff1cf',.07,.98,-1.52,.92,-1.8);L('#fff1cf',.07,1.1,-1.54,1.16,-1.82);E('#111',1.1,-1.42,.045);L('#d8c6b0',.06,-.88,-1.05,-1.03,-.5)},
+ aap(o,t){schaduw(.4);c.translate(0,-Math.abs(Math.sin(t*7+o.x))*.14);L('#8d6a48',.08,-.25,-.25,-.6,-.35,-.62,-.85);E('#8d6a48',0,-.38,.29,.34);E('#c9a27a',0,-.33,.17,.22);E('#8d6a48',0,-.86,.25,.23);E('#8d6a48',-.26,-.88,.09);E('#8d6a48',.26,-.88,.09);E('#e0b48c',0,-.82,.17,.15);E('#111',-.07,-.87,.03);E('#111',.07,-.87,.03);L('#8d6a48',.1,.22,-.5,.42,-.85);B('#8bd63a',.32,-1.03,.32,.17,.02)},
+ toerist(o,t){schaduw(.4);mens('#ff8ad0','#f1dfa0',t);L('#d8d2ce',.05,.42,-.85,.75,-1.95);B('#111',.62,-2.2,.3,.24,.03);const f=(t*1.3+o.x)%1;if(f<.12)E('#ffffffcc',.77,-2.08,.38)},
+ doerian(o,t){schaduw(.36);c.translate(0,-.36);c.rotate(o.rol||0);c.fillStyle='#a9b83a';c.beginPath();for(let i=0;i<36;i++){const r=i%2?.32:.45,a=i/36*Math.PI*2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r*1.12)}c.fill();E('#7f8d22',.08,.08,.2,.22);L('#6b4a24',.09,0,-.44,.05,-.62)},
+ trein(o,t){schaduw(1.6);for(const x of[-1.1,1.1]){E('#6d666a',x,-.2,.22);E('#2a2527',x,-.2,.09)}B('#d9a441',-1.7,-.56,3.4,.2,.04);for(let i=0;i<11;i++)B('#a87822',-1.62+i*.31,-.56,.05,.2);B('#e3260b',-1.45,-.98,.55,.42,.06);c.save();c.translate(-.2,-.5);c.scale(.75,.75);mens('#37b6c4','#1f1718',t,1);c.restore();c.save();c.translate(.85,-.5);c.scale(.75,.75);mens('#ffb81f','#1f1718',t+1,1);c.restore()},
+ geld(o,t){c.translate(0,-.5-Math.sin(t*5+o.z*.2)*.08);c.scale(Math.cos(t*3+o.n)*.35+.75,1);B('#ffb81f',-.42,-.24,.84,.48,.05);B('#fff0b8',-.36,-.18,.72,.36,.03);c.fillStyle='#a03a00';c.font='400 .36px Koulen';c.textAlign='center';c.fillText('៛',0,.13)},
+ krans(o,t){c.translate(0,-.7-Math.sin(t*4)*.1);E('#ffb81f33',0,0,.75);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;E(i%7==3?'#e3260b':'#fffdf2',Math.cos(a)*.42,Math.sin(a)*.48,.13)}E('#e3260b',0,.66,.12);L('#8bd63a',.05,0,.75,0,1)},
+ klant(o,t){schaduw(.4);mens(o.wie.c,o.wie.h,t,1)},
+ bord(o){L('#d8d2ce',.09,0,0,0,-2.5);B(o.k,-1.15,-3.3,2.3,.82,.1);c.fillStyle='#08080a';c.font='800 .5px Montserrat';c.textAlign='center';c.fillText(o.t,0,-2.72)},
+ palm(o){const h=5+o.r*2;L('#4a2f22',.24,0,0,.15,-h*.5,.5,-h);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+o.r,x=.5+Math.cos(a)*1.7,y=-h+Math.sin(a)*.75+.35;L(i%2?'#2f5a22':'#47822c',.24,.5,-h,(x+.5)/2,Math.min(y,-h)-.32,x,y)}E('#c9822f',.4,-h+.18,.17);E('#c9822f',.65,-h+.2,.17)},
+ boom(o){L('#4b3326',.55,0,0,.1,-3);L('#4b3326',.3,-.1,-.1,-.9,0);L('#4b3326',.3,.1,-.1,.9,0);E('#22431b',0,-4.2,2,1.5);E('#2f5a22',-.7,-4.8,1.3,1);E('#386b28',.8,-4.9,1.1,.8)},
+ lamp(){L('#6d666a',.12,0,0,0,-4.6,.9,-4.8);E('#ffb81f',.95,-4.7,.24,.12);E('#ffb81f26',.95,-4.5,1.3)},
+ kraam(o){const k=o.r>.5?'#e3260b':'#ff8a12';B('#3a2b28',-1.4,-1,2.8,1,.04);for(let i=0;i<7;i++)E(['#ffb81f','#8bd63a','#e3260b'][i%3],-1.15+i*.38,-1.06,.18);L('#8d6a48',.08,-1.35,0,-1.35,-2.3);L('#8d6a48',.08,1.35,0,1.35,-2.3);V(k,-1.8,-2.1,-1.3,-2.85,1.3,-2.85,1.8,-2.1);E('#ffdf8a',0,-1.85,.14);E('#ffb81f22',0,-1.7,1.2)},
+ huis(o){B('#30232a',-1.8,-4.2,3.6,4.2);for(let i=0;i<3;i++)for(let j=0;j<2;j++)B(hash(o.n*7+i+j*3)>.4?'#ffb04a':'#1a1417',-1.4+i*1.05,-3.7+j*1.55,.65,.9,.04);V('#8c2410',-2.2,-4.1,-1.3,-5.1,1.3,-5.1,2.2,-4.1);B('#e3260b',-1.8,-1,3.6,.16)},
+ rijst(o){for(let i=0;i<9;i++)L(i%2?'#7fa02c':'#a9b83a',.08,-1.5+i*.37,0,-1.62+i*.4,-.7-hash(o.n+i)*.35)},
+ peper(o){for(let i=0;i<3;i++){L('#7a5236',.12,-1.4+i*1.4,0,-1.4+i*1.4,-3);E('#2f6a26',-1.4+i*1.4,-1.7,.42,1.35);for(let j=0;j<4;j++)E(j%2?'#e3260b':'#8bd63a',-1.6+i*1.4+(j%2)*.36,-2.5+j*.5,.08,.13)}},
+ beeld(){B('#5d5048',-.7,-.6,1.4,.6,.05);B('#7b6b5f',-.55,-2.5,1.1,1.95,.3);E('#5d5048',-.23,-1.75,.14,.06);E('#5d5048',.23,-1.75,.14,.06);L('#5d5048',.07,-.25,-1.15,0,-1.05,.25,-1.15);V('#8d7c6e',-.5,-2.35,0,-3.35,.5,-2.35)},
+ hijs(o){B('#3a3338',-1.5,-4.5,2.6,4.5);for(let i=0;i<3;i++)B('#141013',-1.3,-4.2+i*1.4,2.2,1);L('#ffb81f',.14,1.4,0,1.4,-7.5);L('#ffb81f',.12,-1.6,-7,2.4,-7);L('#ffb81f',.06,1.4,-7.5,-1.6,-7);L('#d8d2ce',.04,-1.1,-7,-1.1,-5)}
+};
+const BREED={brommer:.36,tegen:.4,suv:1,truck:1.2,kar:.78,hond:.5,kip:.25,koe:.95,aap:.36,toerist:.35,doerian:.4,trein:1.6,kuil:.6,geld:.5,krans:.5};
+
+function tuktuk(t,o){ // van achteren
+ const {klant=null,helling=0,nog=3,stad='',rem=false}=o;
+ E('#0009',0,.02,1.15,.17);c.save();c.rotate(helling*.09);
+ hoofdRug(0,-2.02,'#2f5fa8','#e3260b');                           // chauffeur
+ for(const s of[-1,1]){B('#0c0b0d',s*.86-.12,-.62,.24,.62,.09);B('#8d878a',s*.86-.05,-.42,.1,.22,.04)}
+ V('#7a1408',-.9,-1.25,.9,-1.25,.84,-.32,-.84,-.32);
+ B('#2a0f0b',-.8,-2.1,1.6,.95);
+ if(klant){hoofdRug(klant.x||0,-1.9-Math.abs(Math.sin(t*9))*.03,klant.c,klant.h);if(klant.n.startsWith('Oma')){E('#f4f1ee',.52,-1.42,.17);E('#e3260b',.52,-1.6,.06);E('#f4f1ee',-.52,-1.42,.17);E('#e3260b',-.52,-1.6,.06)}}
+ B('#ffb014',-.92,-1.32,1.84,.52,.08);B('#f7f4f0',-.92,-1.38,1.84,.09,.04);
+ for(let i=0;i<7;i++){const x=-.72+i*.24;V('#ff5a00',x-.09,-1.06,x,-1.2,x+.09,-1.06,x,-.92)}
+ B('#ff8a00',-.86,-.8,1.72,.38,.06);B('#f4f1ee',-.5,-.75,1,.27,.03);c.fillStyle='#08080a';c.font='800 .17px Montserrat';c.textAlign='center';c.fillText(stad.toUpperCase(),0,-.555,.92);
+ for(const s of[-1,1]){E(rem?'#ff2d12':'#a01508',s*.72,-.6,.1);if(rem)E('#ff2d1244',s*.72,-.6,.3);L('#f4f1ee',.09,s*.86,-1.3,s*.86,-2.45)}
+ V('#f7f4f0',-1.12,-2.38,-.98,-2.72,-.5,-2.9,.5,-2.9,.98,-2.72,1.12,-2.38);V('#e6dfd8',-.35,-2.9,0,-3.1,.35,-2.9);
+ const g=Math.sin(t*8)*.03;for(let i=0;i<12;i++){const x=-1.12+i*.187;V(i%2?'#ff6a00':'#ffb81f',x,-2.4,x+.187,-2.4,x+.093+g,-2.19)}
+ if(nog<3){L('#200808',.05,-.75,-1.2,-.5,-1.05,-.62,-.9);E('#200808',-.6,-1.03,.13,.09)}
+ if(nog<2){L('#200808',.06,.4,-2.8,.6,-2.6,.45,-2.5);E('#200808',.62,-.95,.15,.11)}
+ c.restore();
+}
+
+/* ---------- landmarks, op schaal van het spel (meters) ---------- */
+const HB=(k,x,y,a,b)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,a,b,0,Math.PI,0);c.fill()};
+const toren=(k,x,y,w,h)=>{c.fillStyle=k;c.beginPath();c.moveTo(x-w/2,y);c.bezierCurveTo(x-w*.62,y-h*.55,x-w*.2,y-h*.85,x,y-h);c.bezierCurveTo(x+w*.2,y-h*.85,x+w*.62,y-h*.55,x+w/2,y);c.fill()};
+const spits=(k,x,y,w,h)=>{c.fillStyle=k;c.beginPath();c.moveTo(x-w/2,y);c.quadraticCurveTo(x-w*.08,y-h*.4,x,y-h);c.quadraticCurveTo(x+w*.08,y-h*.4,x+w/2,y);c.fill()};
+const kdak=(k,r,x,y,w,h,n=3)=>{for(let i=0;i<n;i++){const v=w*(1-i*.23),q=y-i*h*.34;V(r,x-v*.56,q+h*.03,x-v*.36,q-h*.36,x+v*.36,q-h*.36,x+v*.56,q+h*.03);V(k,x-v*.53,q-h*.03,x-v*.34,q-h*.33,x+v*.34,q-h*.33,x+v*.53,q-h*.03);for(const s of[-1,1])L(r,h*.045,x+s*v*.55,q,x+s*v*.62,q-h*.1,x+s*v*.6,q-h*.2)}
+ const t=y-(n-1)*h*.34-h*.33;V(r,x-w*.17,t+h*.02,x,t-h*.42,x+w*.17,t+h*.02);V(k,x-w*.12,t+h*.01,x,t-h*.32,x+w*.12,t+h*.01);return t-h*.38};
+const ramen=(k,x,y,w,h,n,m,b=.55,g=.6)=>{for(let i=0;i<n;i++)for(let j=0;j<m;j++)B(k,x+(i+.5)*w/n-b*w/n/2,y+(j+.5)*h/m-g*h/m/2,b*w/n,g*h/m)};
+const zuilen=(k,x,y,w,h,n,d)=>{for(let i=0;i<n;i++)B(k,x+i*(w-d)/(n-1),y,d,h)};
+const gloed=(k,x,y,r)=>{if(lplaat.bezig)return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,k);g.addColorStop(1,k.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)};
+const PLEK={
+ watphnom(){gloed('#ffb81f44',0,-14,26);HB('#24471b',0,0,34,13);HB('#33632a',-6,0,24,12);for(const x of[-22,-14,14,23])E('#3f7a2f',x,-7+Math.abs(x)*.1,4.5,3.6);V('#d9cbb4',-4,0,4,0,2.2,-12,-2.2,-12);for(let i=0;i<9;i++)B('#a08f78',-4+i*.2,-1.4*i-.4,8-i*.4,.3);L('#ffb81f',.7,-4.6,0,-2.7,-12);L('#ffb81f',.7,4.6,0,2.7,-12);kdak('#c8401a','#ffb81f',0,-14.5,14,6,2);B('#f1e7d6',-5,-15,10,3);B('#f4efe6',-5,-19.5,10,2);HB('#f4efe6',0,-19.5,4.4,5);spits('#f4efe6',0,-23.6,3.4,11);E('#ffb81f',0,-34.4,.5)},
+ centrale(){gloed('#ffd45e44',0,-10,32);const y='#ffc94a',d='#d8932a';for(const s of[-1,1]){B(y,s*17-13,-6,26,6);for(let i=0;i<8;i++)B(d,s*17-12+i*3.1,-4.6,1.8,3.2);V('#f4dc9a',s*4,-9,s*30,-6,s*30,-7.4,s*4,-11.6)}B(y,-9,-11,18,11);for(let i=0;i<4;i++){B(i%2?'#f6d98a':y,-9+i*1.1,-13.4-i*2,18-i*2.2,2.2);ramen(d,-9+i*1.1,-13.2-i*2,18-i*2.2,1.7,9,1,.5,.7)}HB('#f6d98a',0,-20.6,5.4,4.6);spits(y,0,-24.6,1.6,4.6);V('#6b3410',-3,0,-3,-6.4,0,-8.4,3,-6.4,3,0)},
+ centrale2(){B('#ffc94a',-10,-5,20,5);B('#f6d98a',-7,-8,14,3);B('#ffc94a',-3,-11,6,3);for(let i=0;i<7;i++)B('#7a4110',-9+i*2.7,-4,1.8,4);B('#e3260b',-10.6,-5.6,21.2,.7)},
+ paleis(){gloed('#ffb81f55',0,-13,34);B('#f1dfae',-32,-3.6,64,3.6);for(let i=0;i<16;i++)V('#ffc94a',-32+i*4,-3.6,-30+i*4,-5.4,-28+i*4,-3.6);for(const s of[-1,1]){B('#f7ecd0',s*21-5,-7,10,5);kdak('#e08a12','#ffd45e',s*21,-7,13,6,2)}B('#f7ecd0',-11,-9,22,7);zuilen('#ffc94a',-11,-9,22,7,9,.6);kdak('#e08a12','#ffd45e',0,-9,28,8.5,3);for(let i=0;i<4;i++)B(i%2?'#ffd45e':'#f7ecd0',-2.6+i*.5,-20-i*1.5,5.2-i,1.5);spits('#ffd45e',0,-23.6,2.4,11.4);V('#8a3b0c',-2,-3.6,-2,-7.5,0,-8.5,2,-7.5,2,-3.6)},
+ onafh(){gloed('#ff6a0066',0,-9,16);const k='#b5482a',l='#e07a4a';B('#d9cbb4',-4.6,-1,9.2,1);for(let i=0;i<5;i++){const w=6.6-i*1.12,y=-1-(i?5+(i-1)*2.7:0),h=i?2.7:5;B(k,-w/2,y-h,w,h);B(l,-w/2-.35,y-h,w+.7,.45);for(const s of[-1,1]){L(l,.42,s*(w/2+.2),y-h,s*(w/2+1.1),y-h-.7,s*(w/2+1),y-h-1.6)}toren(l,0,y-h+(i?0:0),w*.42,i?1.9:0.01)}V('#ffcf5a',-1.1,-1,-1.1,-4,0,-5,1.1,-4,1.1,-1);toren(l,0,-16.8,2,4.6);spits('#ffb81f',0,-20.6,.7,2.6)},
+ museum(){gloed('#ff6a0044',0,-8,24);const k='#b8431f';B(k,-22,-6,44,6);zuilen('#7a2a12',-21,-5,42,5,15,1);for(const s of[-1,1])kdak('#8f3216','#e07a4a',s*16,-6,13,5,2);B(k,-6,-9,12,9);kdak('#8f3216','#ffb81f',0,-9,17,7.5,3);V('#ffcf5a',-1.7,0,-1.7,-5,0,-6.4,1.7,-5,1.7,0)},
+ stadion(){B('#cfc6bd',-30,-3,60,3);for(let i=0;i<6;i++)B(i%2?'#a89f97':'#e3dbd3',-30+i*2,-3-i*1.4,60-i*4,1.4);B('#e3dbd3',-26,-16.5,30,1.3);for(let i=0;i<6;i++)B('#a89f97',-24+i*5,-15.4,1.2,5);for(const x of[-28,28]){L('#cfc6bd',.5,x,0,x,-22);B('#fff3c4',x-2.4,-24.5,4.8,3);gloed('#fff3c444',x,-23,9)}},
+ station(){gloed('#ffb81f33',0,-6,22);const k='#f3e2b6';B(k,-18,-7,36,7);B('#c98d3a',-18.6,-7.7,37.2,.8);for(let i=0;i<9;i++){const x=-15.6+i*3.9;B('#5a2c10',x-1.1,-4.6,2.2,4.6);HB('#5a2c10',x,-4.6,1.1,1.1)}B(k,-6,-12,12,12);B('#c98d3a',-6.6,-12.7,13.2,.8);B(k,-3.4,-14.6,6.8,2);E('#fff8e4',0,-9.4,1.8);L('#231010',.25,0,-10.7,0,-9.4,1,-9);for(let i=0;i<3;i++){B('#5a2c10',-4.3+i*3.2,-5,2.2,5);HB('#5a2c10',-3.2+i*3.2,-5,1.1,1.2)}},
+ markt(){gloed('#ffb81f33',0,-4,18);B('#6d3b22',-15,-4,30,4);for(let i=0;i<10;i++){B(['#8bd63a','#e3260b','#ffb81f','#ff8ad0'][i%4],-14.4+i*2.9,-2.6,2.3,1.4);V(i%2?'#e3260b':'#f4f1ee',-15.6+i*3.12,-4,-15+i*3,-5.8,-12+i*3,-5.8,-12.48+i*3.12,-4)}V('#8c3a1c',-15,-5.8,-9,-9.6,9,-9.6,15,-5.8);B('#ffb81f',-7,-8.6,14,2.2,.3);c.fillStyle='#08080a';c.font='400 1.9px Koulen';c.textAlign='center';c.fillText('ផ្សារ · MARKT',0,-6.95)},
+ psarnath(){gloed('#ffb81f33',0,-8,20);const k='#f0c65a';B(k,-14,-6,28,6);for(const s of[-1,1]){B(k,s*9-2.4,-13,4.8,13);B('#fff3c4',s*9-1.5,-11.6,3,3);L('#231010',.22,s*9,-11.2,s*9,-10.1,s*9+.7,-9.8);for(let i=0;i<3;i++)B('#c98d3a',s*9-2.8+i*.7,-13.6-i*.9,5.6-i*1.4,.9)}B('#e3b14a',-6,-9,12,3);ramen('#7a4110',-6,-9,12,3,6,1);for(let i=0;i<8;i++)B('#7a2a12',-13+i*3.4,-4,2.2,4);B('#e3260b',-14.8,-5,29.6,.8)},
+ vattanac(){c.fillStyle='#7d8aa6';c.beginPath();c.moveTo(-6,0);c.bezierCurveTo(-9,-18,-7,-32,-1,-44);c.bezierCurveTo(6,-38,8,-20,6,0);c.fill();c.save();c.clip();for(let i=0;i<22;i++)for(let j=0;j<9;j++)if(hash(i*9+j)>.45)B(hash(i+j*5)>.6?'#ffcf5a':'#c9dcf5',-8+j*1.9,-1.9*i-1.6,1.1,.9);c.restore();L('#e3260b',.5,-1,-44,2.4,-41,4.6,-34)},
+ flats(){for(const[x,w,h]of[[-13,7,18],[-4,7,26],[5,7,22],[14,7,15]]){B('#4a3438',x-w/2,-h,w,h);ramen('#ffb04a',x-w/2,-h,w,h,4,h/2|0,.55,.5);B('#ffb81f',x-w/2,-h-.6,w,.6)}},
+ gouverneur(){gloed('#ffd45e33',0,-6,18);B('#f2c14e',-12,-8,24,8);for(let j=0;j<2;j++)for(let i=0;i<8;i++){const x=-10.5+i*3;B('#6b3410',x-.7,-3+j*-4,1.4,2.2+(j?0:.8));HB('#6b3410',x,-3+j*-4,.7,.6)}B('#fff3da',-12.6,-4.5,25.2,.5);V('#a5391a',-13.6,-8,-9,-12,9,-12,13.6,-8);B('#f2c14e',-3,-10,6,10);V('#a5391a',-3.8,-10,0,-13.4,3.8,-10);B('#fff3da',-2,-3.4,4,.4);B('#6b3410',-1,-3,2,3)},
+ school(){B('#e9dcc8',-16,-8,32,8);ramen('#5a3a2a',-16,-8,32,8,10,2,.5,.5);kdak('#c8401a','#ffb81f',0,-8,16,6,2)},
+ dambong(){gloed('#ff6a0055',0,-5,11);B('#d9cbb4',-3.4,-1.2,6.8,1.2);B('#c9b795',-2.6,-2.4,5.2,1.2);const k='#54301f',l='#7a4a30';E(k,-1.4,-3,1.6,.8);E(k,1.4,-3,1.6,.8);V(l,-1.5,-3,-1.7,-6.4,1.7,-6.4,1.5,-3);E(l,0,-7.4,.95,1.1);V('#ffb81f',-1,-7.8,-.7,-9.2,0,-9.9,.7,-9.2,1,-7.8);L(l,.7,-1.6,-6,-2.6,-4.6,-1,-4.2);L(l,.7,1.6,-6,2.6,-4.6,1,-4.2);L('#ffcf5a',.35,-3.2,-4.1,3.2,-4.4);for(const s of[-.4,.4])E('#fff',s,-7.4,.15)},
+ pagode(){gloed('#ffb81f44',0,-8,20);B('#d9cbb4',-11,-1.4,22,1.4);B('#f7ecd0',-8,-6.4,16,5);zuilen('#ffc94a',-8,-6.4,16,5,7,.6);kdak('#d8571a','#ffd45e',0,-6.4,21,7.5,3);for(const s of[-1,1]){B('#f4efe6',s*13-1.5,-3,3,3);HB('#f4efe6',s*13,-3,1.5,1.8);spits('#ffc94a',s*13,-4.6,1.2,5);E('#f1f1f1',s*8.4,-1.5,1.4,1.1);E('#f1f1f1',s*9.6,-2.4,.8);L('#f1f1f1',.35,s*10.3,-2.2,s*10.6,-.9)}},
+ brug(){const k='#c9b6a6';for(let i=0;i<3;i++){const x=-14+i*14;L(k,.6,x-7,-3,x-4,-8,x+4,-8,x+7,-3);for(let j=0;j<4;j++)L(k,.35,x-7+j*3.5,-3,x-4+j*2.7,-8,x-3.5+j*3.5,-3)}B(k,-21,-3.4,42,.7);for(let i=0;i<4;i++)B('#8a7568',-21.6+i*14,-3,1.6,3);for(let i=0;i<7;i++)E('#ffcf5a',-18+i*6,-8.7,.35)},
+ angkor(){gloed('#ffcf5a66',0,-14,40);const k='#9a7450',d='#6a4a34',l='#dcae78';B(d,-42,-3.4,84,3.4);B(k,-42,-4.4,84,1.2);zuilen('#2a1f1a',-41,-3,82,3,34,.9);B(k,-25,-9,50,5);B(l,-25,-9.6,50,.8);zuilen(d,-24,-8.4,48,3.8,20,.9);B(k,-15,-13,30,4);B(l,-15,-13.6,30,.7);for(const[x,w,h,y]of[[-22,6.6,14,-9],[22,6.6,14,-9],[-11.5,6,14,-13],[11.5,6,14,-13],[0,8.4,24,-13]]){toren(k,x,y,w,h);for(let i=1;i<6;i++){const q=i/6;L(l,.34,x-w*.52*(1-q*q*.9),y-h*q,x+w*.52*(1-q*q*.9),y-h*q)}V(d,x-.8,y,x-.8,y-2.4,x,y-3.6,x+.8,y-2.4,x+.8,y)}V('#8d7258',-3,0,3,0,2,-13,-2,-13);for(let i=0;i<9;i++)B(d,-3+i*.1,-i*1.45-.4,6-i*.2,.3)},
+ bayon(){gloed('#ffb81f44',0,-10,24);const k='#77675a',d='#4d4139',l='#9c8874';B(d,-17,-3,34,3);B(k,-13,-6,26,3);const g=(x,y,s)=>{c.save();c.translate(x,y);c.scale(s,s);B(k,-2.4,-5.4,4.8,5.6,1);E(l,0,-3,1.9,2.3);for(const q of[-.75,.75]){HB(d,q,-3.3,.5,.22);L(d,.18,q-.6,-3.95,q,-4.15,q+.6,-3.95)}V('#8a7765',-.28,-3.3,.28,-3.3,.5,-2.3,-.5,-2.3);L(d,.24,-1.05,-1.75,-.5,-1.45,.5,-1.45,1.05,-1.75);toren(k,0,-5,5,3.8);for(let i=0;i<3;i++)L(l,.2,-1.9+i*.4,-5.8-i*.8,1.9-i*.4,-5.8-i*.8);c.restore()};g(-12.5,-3,.95);g(12.5,-3,.95);g(-7,-6,1.15);g(7,-6,1.15);g(0,-6.4,2);V('#241a16',-1.5,0,-1.5,-3.6,0,-5,1.5,-3.6,1.5,0)},
+ taprohm(){const k='#75685a',d='#483e36',l='#cbb79c';B(k,-16,-6,32,6);B(d,-16.6,-6.8,33.2,.9);zuilen(d,-15,-5,30,5,9,1.2);toren(k,-12,-6,5,7);toren(k,11.5,-6,5,6);V('#1c1512',-1.6,0,-1.6,-4,1.6,-4,1.6,0);for(const p of[[-1,-9,-5,-6,-7,0],[0,-9,-2,-5,-2.8,0],[1,-9,3,-5.6,3.4,0],[2,-9,6,-6,8.6,0],[3,-9,9,-7,13,-1]])L(l,.95,...p);V(l,-2.4,-8.4,3.6,-8.4,2.4,-21,-.6,-21);L(l,1.2,1,-19,-7,-26);L(l,1.2,1,-19,8,-27);L(l,1.2,1,-20,1,-28);for(const[x,y,r]of[[-9,-27,6],[0,-31,7.5],[9,-28,6.4],[3,-25,5]])E(x%2?'#33632a':'#2a5422',x,y,r,r*.68)},
+ takeo(){const k='#7c6c5d',d='#4d4139';for(let i=0;i<5;i++){B(i%2?k:'#6a5b4e',-15+i*2.2,-3*(i+1),30-i*4.4,3);B(d,-15+i*2.2,-3*(i+1),30-i*4.4,.35)}for(const[x,h]of[[-4.6,7],[4.6,7],[0,10]])toren(k,x,-15,3.8,h);V('#94826f',-1.8,0,1.8,0,1,-15,-1,-15)},
+ bakheng(){HB('#24471b',0,0,34,14);HB('#33632a',7,0,24,12);for(const x of[-24,-16,-9,17,25])E('#3f7a2f',x,-6,4.6,4);const k='#8d7258';for(let i=0;i<3;i++)B(i%2?'#6d5442':k,-8+i*1.6,-13-i*1.9,16-i*3.2,1.9);toren(k,-4,-18,2.4,4);toren(k,4,-18,2.4,4);toren(k,0,-18,3,6)},
+ pubstreet(){for(const s of[-1,1]){B('#c4552a',s*9-4,-9,8,9);ramen('#ffcf5a',s*9-4,-8.6,8,5,4,2);B('#5a1a10',s*9-4.6,-3.4,9.2,.8);L('#8d878a',.4,s*4.6,0,s*4.6,-9)}gloed('#ff2d6a66',0,-9,10);B('#1a0a10',-6.4,-10.8,12.8,3.2,.4);c.strokeStyle='#ff4a8a';c.lineWidth=.25;c.strokeRect(-6.1,-10.5,12.2,2.6);c.fillStyle='#ffd45e';c.font='800 1.5px Montserrat';c.textAlign='center';c.fillText('PUB STREET',0,-8.65);for(let i=0;i<9;i++)E(['#ffb81f','#ff4a8a','#8bd63a'][i%3],-5+i*1.25,-6.9+Math.sin(i/8*3.14)*.9,.24)},
+ doerian(){gloed('#c9d84a44',0,-9,14);B('#d9cbb4',-4.4,-1.2,8.8,1.2);B('#e9dcc8',-1.6,-4,3.2,3);for(const[x,y,r]of[[-2.9,-2.3,1.1],[2.9,-2.3,1.1]])E(x<0?'#ff8a12':'#e3260b',x,y,r);c.fillStyle='#93a22b';c.beginPath();for(let i=0;i<56;i++){const r=i%2?4.3:5.4,a=i/56*Math.PI*2;c.lineTo(Math.cos(a)*r*.92,-9.4+Math.sin(a)*r*1.12)}c.fill();for(let i=0;i<34;i++){const a=hash(i)*6.28,r=Math.sqrt(hash(i+50))*4,x=Math.cos(a)*r*.9,y=-9.4+Math.sin(a)*r*1.1;V('#c3d04a',x-.45,y+.35,x,y-.65,x+.45,y+.35)}L('#6b4a24',.9,0,-14.6,.4,-16.4);L('#4d8a33',.8,.4,-16.2,3,-17)},
+ zout(){for(let i=0;i<4;i++){V('#fff',-15+i*8,0,-12+i*8,-2.6-(i%2),-9+i*8,0);V('#cfd6dc',-12+i*8,-2.6-(i%2),-9+i*8,0,-11.4+i*8,0)}B('#5a4332',5,-6,14,6);V('#7a5a40',3.6,-6,12,-10.4,20.4,-6);for(let i=0;i<7;i++)B('#453324',5.6+i*2,-5.6,.3,5.6);B('#231812',10.6,-3.6,2.8,3.6)},
+ leeuwen(){gloed('#ffb81f77',0,-8,17);B('#e9dcc8',-7.4,-2,14.8,2);const f=s=>{c.save();c.scale(s,1);c.translate(3.3,-2);E('#c97f0c',.4,-1.2,3,1.3);E('#ffb81f',.2,-4,2.1,3.2);L('#ffb81f',1.2,1.4,-4.6,2,-.6);L('#e09a14',1.1,.5,-3.6,.6,-.5);E('#d98a0c',.7,-7.9,2.7,2.7);E('#ffcf5a',1.4,-7.7,1.9,1.8);E('#ffe08a',2.5,-7.1,1,.75);E('#3a1a05',3.1,-7.3,.3,.22);E('#3a1a05',1.7,-8.2,.25);E('#d98a0c',0,-10.1,.7);L('#ffb81f',.6,-1.6,-2,-3.2,-3.4,-2.6,-5.4);E('#d98a0c',-2.6,-5.7,.8);c.restore()};f(-1);f(1)},
+ haven(){for(const x of[-15,3]){L('#e3260b',.9,x,0,x+3,-17);L('#e3260b',.9,x+10,0,x+7,-17);L('#e3260b',.9,x-8,-17,x+20,-17);L('#e3260b',.5,x+5,-23,x-8,-17);L('#e3260b',.5,x+5,-23,x+20,-17);L('#d8d2ce',.2,x+16,-17,x+16,-9);B('#ffb81f',x+13.4,-9,5.2,2)}for(let i=0;i<9;i++)for(let j=0;j<=i%3;j++)B(['#e3260b','#37b6c4','#ffb81f','#8bd63a','#ff8a12'][(i*2+j)%5],-25+i*5.6,-2.4*(j+1),5.2,2.2)},
+ hotel(){gloed('#ffb81f33',0,-12,20);B('#f4efe6',-12,-21,24,21);for(let j=0;j<7;j++){B('#c9bfb2',-12,-3*j-3.4,24,.5);ramen(j%3?'#ffcf5a':'#6b5a4a',-12,-3*j-3,24,2.6,8,1,.6,.7)}B('#e3260b',-6,-23.4,12,2.2,.3);c.fillStyle='#fff';c.font='800 1.3px Montserrat';c.textAlign='center';c.fillText('INDEPENDENCE',0,-21.8,11)},
+ strand(){V('#e8cd97',-24,0,-14,-1.6,14,-1.6,24,0);for(let i=0;i<5;i++){const x=-15+i*7.5;L('#d8d2ce',.25,x,0,x,-5);c.fillStyle=['#e3260b','#ffb81f','#ff6a00','#f4f1ee','#8bd63a'][i];c.beginPath();c.moveTo(x-3.2,-4.4);c.quadraticCurveTo(x,-8,x+3.2,-4.4);c.fill();B('#7a5236',x+1,-1.4,2.6,.5)}L('#7a5236',.6,0,-1,0,-6);B('#ffb81f',-7,-9.4,14,2.6,.3);c.fillStyle='#08080a';c.font='800 1.7px Montserrat';c.textAlign='center';c.fillText('BEACH',0,-7.5)}
+};
+/* gewone bebouwing: o.r en o.n bepalen de variant */
+Object.assign(T,{
+ pand(o){const k=['#8f4a2a','#a86a34','#7a3b32','#5f4a52','#b0803c'][o.n%5],w=5+o.r*2,n=2+o.n%3,h=3+n*3;B(k,-w/2,-h,w,h);for(let j=0;j<n;j++){B('#2a1a18',-w/2+.3,-5.6-j*3,w-.6,2);for(let i=0;i<3;i++)B(hash(o.n*13+i+j*7)>.4?'#ffb04a':'#1d1416',-w/2+.6+i*(w-1)/3,-5.5-j*3,(w-1)/3-.4,1.8);L('#d8c6b0',.12,-w/2,-3.5-j*3,w/2,-3.5-j*3);for(let i=0;i<9;i++)B('#d8c6b0',-w/2+i*w/8.2,-4.2-j*3,.08,.7)}B('#ffd98a',-w/2+.4,-2.7,w-.8,2.7);B('#4a2418',-w/2+.4+o.r*2,-2.2,1.2,2.2);V(o.n%2?'#e3260b':'#ff8a12',-w/2-.4,-2.6,-w/2,-3.5,w/2,-3.5,w/2+.4,-2.6);if(o.n%4==0)B('#ff2d6a',w/2-.2,-h+.5,.9,3.6,.1);B('#6d5a52',-w/2-.2,-h-.4,w+.4,.5)},
+ koloniaal(o){const k=['#e8b64a','#d98f3a','#e6d3a2','#c9693a'][o.n%4],w=6.4,h=6.6;B(k,-w/2,-h,w,h);for(let i=0;i<3;i++){const x=-2.1+i*2.1;B(hash(o.n+i)>.5?'#ffd98a':'#4b2a1c',x-.6,-5.6,1.2,1.7);HB('#4b2a1c',x,-5.6,.6,.4);B('#5a2c10',x-.75,-2.5,1.5,2.5);HB('#5a2c10',x,-2.5,.75,.7);B('#4d7a5a',x-1,-5.6,.36,1.7);B('#4d7a5a',x+.64,-5.6,.36,1.7)}B('#fff3da',-w/2-.2,-3.75,w+.4,.3);V('#a5391a',-w/2-.7,-h,-w/2+.6,-h-1.9,w/2-.6,-h-1.9,w/2+.7,-h)},
+ flat(o){const h=14+o.n%4*4,w=7;B(['#41343a','#4d3a34','#38323c'][o.n%3],-w/2,-h,w,h);ramen('#ffb04a',-w/2,-h+.4,w,h-3,4,(h-3)/2|0,hash(o.n)>.5?.5:.62,.45);B('#ff6a00',-w/2,-h-.4,w,.5);B('#ffd98a',-w/2+.4,-2.6,w-.8,2.4)},
+ bouw(o){const n=3+o.n%4,w=7;for(let j=0;j<=n;j++)B('#8a7f78',-w/2,-j*3-.4,w,.45);for(let i=0;i<4;i++)B('#6d645e',-w/2+i*2.18,-n*3-(i%2),.45,n*3+(i%2));if(o.n%2){L('#ffb81f',.3,w/2+1,0,w/2+1,-n*3-6);L('#ffb81f',.24,-w/2-1,-n*3-5,w/2+3,-n*3-5);L('#d8d2ce',.08,-w/2,-n*3-5,-w/2,-n*3-1.5)}for(let i=0;i<4;i++)B('#3f7a5a',-w/2+(i%2)*3.6,-3*(1+i%n)-2.4,3,2)},
+ hut(o){for(const x of[-2,0,2])L('#6b4a30',.2,x,0,x,-2.2);B('#8a5a34',-2.6,-4.3,5.2,2.2);B('#ffcf5a',-1.7,-3.9,1,1.1);B('#4b2d1a',.3,-4,1,1.9);V('#a88a4a',-3.4,-4.1,-1.8,-6.6,1.8,-6.6,3.4,-4.1);L('#6b4a30',.14,.4,-2.2,1.6,0);L('#6b4a30',.14,1.1,-2.2,2.3,0)},
+ ruine(){B('#6d5e52',-2.4,-2,4.8,2);B('#8a7765',-1.8,-3.6,3.4,1.6);toren('#75685a',-.2,-3.6,2.6,3.2);E('#33632a',1.8,-.6,1.3,.9);E('#3f7a2f',-2.2,-2.1,.9,.5)},
+ brommerZij(o,t){schaduw(.9);E('#0d0c0e',-.75,-.34,.34);E('#0d0c0e',.75,-.34,.34);E('#6d666a',-.75,-.34,.14);E('#6d666a',.75,-.34,.14);L(o.k,.26,-.8,-.72,-.1,-.6,.5,-.75);L('#9a9498',.09,.75,-.34,.5,-1.15);B('#2a2527',-.75,-.95,.9,.16,.05);B(o.k,-.35,-1.6,.5,.7,.14);L('#c98d5f',.11,-.05,-1.45,.45,-1.12);E('#c98d5f',-.08,-1.78,.17,.19);E('#f4f1ee',-.1,-1.9,.21,.17);if(o.lading)B('#e8e2dc',-1.15,-1.7,.75,.8,.05)},
+ suvZij(o){schaduw(2.1);B('#e6e1dd',-2.1,-1.25,4.2,.85,.2);V('#e6e1dd',-1.5,-1.2,-1.1,-1.95,.7,-1.95,1.3,-1.2);V('#241d24',-1.25,-1.25,-.98,-1.8,-.2,-1.8,-.2,-1.25);V('#241d24',-.05,-1.25,-.05,-1.8,.62,-1.8,1.08,-1.25);for(const x of[-1.3,1.3]){E('#0c0b0d',x,-.42,.42);E('#8d878a',x,-.42,.2)}B('#fff3c4',1.9,-1.05,.2,.2);B('#ff2d12',-2.1,-1.05,.2,.2)},
+ truckZij(){schaduw(3);B('#ffb81f',-3,-2.7,4.2,2);for(let i=0;i<5;i++)B('#c77e00',-2.9+i*.9,-2.6,.14,1.8);B('#e3260b',1.35,-2.3,1.5,1.7,.15);B('#241d24',2,-2.1,.7,.7,.08);for(const x of[-2.2,-1.2,2]){E('#0c0b0d',x,-.45,.45);E('#8d878a',x,-.45,.2)}}
+});
+/* verbeterde landmarks: grotere kenmerken, hardere vormen */
+Object.assign(PLEK,{
+ onafh(){const k='#a8452c',l='#e2805a',d='#5f2114';B('#e9dcc8',-7,-.8,14,.8);B('#cdbda6',-6,-1.6,12,.8);
+  for(const s of[-1,1]){B(k,s*3.1-1.1,-8,2.2,6.4);B(l,s*3.1-1.1,-8,.6,6.4);B(l,s*3.1-1.5,-2.4,3,.8);B(l,s*3.1-1.5,-8,3,.6)}
+  B('#ffcf5a',-2,-6.6,4,5);B(d,-1.9,-7.6,3.8,1.5);V(k,-2,-6.4,0,-7.7,2,-6.4,2,-8.2,-2,-8.2);E('#ff7a1a',0,-2.6,.7,1);
+  let y=-8,w=9.4;for(let i=0;i<5;i++){const h=2.5-i*.22;B(l,-w/2-.4,y-.55,w+.8,.7);B(k,-w/2+.5,y-h,w-1,h-.4);B(d,-w/2+1.1,y-h+.5,w-2.2,h-1.3);toren(l,0,y-.5,w*.3,h+.7);for(const s of[-1,1]){toren(l,s*(w/2-.9),y-.5,1.3,h+.5);L(l,.42,s*(w/2+.2),y-.2,s*(w/2+1.2),y-.7,s*(w/2+1.35),y-1.9,s*(w/2+.8),y-2.4)}y-=h;w*=.77}
+  toren(k,0,y,2.9,4.4);for(let i=0;i<3;i++)L(l,.22,-1.35+i*.3,y-.8-i,1.35-i*.3,y-.8-i);spits('#ffb81f',0,y-3.8,.8,2.6);
+  for(const s of[-1,1]){E(k,s*9.6,-1.5,.9,1.4);E(l,s*9.6,-3,.85,.8);B('#cdbda6',s*9.6-1,-.7,2,.7)}},
+ centrale(){const y='#ffcb4d',d='#c47a1c',l='#ffe6a0';
+  for(const s of[-1,1]){V(y,s*8,0,s*8,-9.5,s*31,-6.4,s*31,0);V(l,s*8,-9.5,s*8,-10.7,s*31.6,-7.3,s*31.6,-6.2);for(let i=0;i<8;i++){const x=s*(10.6+i*2.7);B(d,x-.8,-7.6+i*.32,1.6,2.2);for(let j=0;j<3;j++)B(l,x-.8,-7.2+i*.32+j*.65,1.6,.18);V(['#e3260b','#f4f1ee'][i%2],x-1.35,-3.4,x-1.15,-4.3,x+1.15,-4.3,x+1.35,-3.4);B('#6b3410',x-1.1,-3.3,2.2,3.3)}}
+  B(y,-9.5,-10.5,19,10.5);V('#5a2a0c',-5,0,-5,-6.4,-3,-9,3,-9,5,-6.4,5,0);for(let i=0;i<5;i++)L(l,.22,-4+i*2,-6.2,-4+i*2,-8.8);L(l,.5,-5,0,-5,-6.4,-3,-9,3,-9,5,-6.4,5,0);B('#e3260b',-5,-5.6,10,.9);
+  let q=-10.5,w=19;for(let i=0;i<5;i++){B(l,-w/2-.4,q-.4,w+.8,.5);B(y,-w/2,q-2.3,w,2);for(let j=0;j<9-i;j++){const b=w/(9-i);B(d,-w/2+j*b+b*.22,q-1.95,b*.56,1.4)}q-=2.3;w*=.86}
+  HB('#ffd978',0,q,w/2+.2,4.4);for(const a of[-.6,-.3,0,.3,.6])L(d,.16,a*w*.55,q,a*w*.3,q-3.5);HB(l,-1.2,q-.4,1.4,3);B(y,-1.1,q-5.6,2.2,1.6);HB(l,0,q-5.6,1.1,1);spits(d,0,q-6.4,.6,2.6)},
+ paleis(){const o='#f0a01c',g='#3f8a4a',w='#fff3d6',r='#ffd45e';B(w,-36,-4.4,72,4.4);for(let i=0;i<18;i++)V(r,-36+i*4,-4.4,-34+i*4,-6.6,-32+i*4,-4.4);B(r,-36,-4.7,72,.5);
+  for(const s of[-1,1]){B(w,s*24-6,-9,12,6);zuilen('#d9b45a',s*24-6,-9,12,6,5,.6);kdak(o,g,s*24,-9,15,7,2)}
+  B(w,-13,-11,26,8);zuilen('#e0bd68',-13,-11,26,8,10,.8);for(const[W,Q,h]of[[31,-11,5.4],[25,-14.6,5],[19,-18,4.6]]){V(g,-W/2-1,Q+.4,-W*.34,Q-h,W*.34,Q-h,W/2+1,Q+.4);V(o,-W/2+.4,Q-.4,-W*.33,Q-h+.5,W*.33,Q-h+.5,W/2-.4,Q-.4);for(const s of[-1,1])L(r,.45,s*(W/2+1),Q+.3,s*(W/2+2.1),Q-1,s*(W/2+1.9),Q-2.6)}
+  V(g,-7,-14.4,0,-24,7,-14.4);V(r,-5.6,-14.4,0,-22,5.6,-14.4);E('#e3260b',0,-16.8,1.5,1.8);E(w,0,-16.8,.7,1);
+  for(let i=0;i<5;i++)B(i%2?r:w,-2.6+i*.4,-24-i*1.5,5.2-i*.8,1.6);E(w,0,-28,1.2,1.5);for(const s of[-.4,.4])E('#5a2c10',s,-28.2,.18);spits(r,0,-31,1.8,11);
+  V('#8a3b0c',-2.4,-4,-2.4,-8.6,0,-10,2.4,-8.6,2.4,-4);for(let i=0;i<4;i++)B(i%2?'#d9cbb4':w,-4+i*.4,-1.1*i-1.1,8-i*.8,1.1)},
+ watphnom(){HB('#1f4a1b',0,0,36,15);HB('#2f6a29',-7,0,26,13.5);HB('#3f7f33',8,0,22,11);for(const[x,y,r]of[[-25,-7,5],[-17,-11,4.5],[16,-11,4.5],[25,-7,5.4]]){L('#4b3326',.7,x,y+4,x,y);E('#2c5f24',x,y-1,r,r*.8);E('#4a8a38',x-1,y-2,r*.6,r*.45)}
+  V('#e6d9c2',-4.6,0,4.6,0,2.8,-13,-2.8,-13);for(let i=0;i<11;i++)B('#9c8a70',-4.5+i*.17,-1.2*i-.4,9-i*.34,.35);for(const s of[-1,1]){L('#d9a441',1.1,s*5.4,-.6,s*3.3,-13);c.fillStyle='#ffb81f';for(let i=0;i<5;i++){const a=-.9+i*.45;E('#ffb81f',s*5.8+Math.sin(a)*2.1,-1.6-Math.cos(a)*2.3,.62,1.1,a)}E('#e08a12',s*5.8,-1.3,1.2,1.5)}
+  B('#f7ecd0',-9,-17,18,4);zuilen('#c8401a',-9,-17,18,4,7,.6);kdak('#d8571a','#ffd45e',0,-17,23,6.6,2);
+  B('#fbf8f2',-4.6,-23.6,9.2,2.4);B('#e4ddd0',-5.2,-22,10.4,.9);c.fillStyle='#fbf8f2';c.beginPath();c.moveTo(-4.4,-23.6);c.bezierCurveTo(-4.4,-28.4,-1.6,-28.6,-1.3,-31);c.lineTo(1.3,-31);c.bezierCurveTo(1.6,-28.6,4.4,-28.4,4.4,-23.6);c.fill();for(let i=0;i<4;i++)B(i%2?'#e4ddd0':'#fbf8f2',-1.5+i*.2,-32-i*.9,3-i*.4,.9);spits('#fbf8f2',0,-35.4,1.5,8.5);E('#ffb81f',0,-44,.55);
+  E('#f4f1ee',19,-4,3.6,3);E('#8bd63a',19,-4,2.9,2.4);L('#fff',.3,19,-4,19,-5.9);L('#fff',.3,19,-4,20.6,-3.4)},
+ dambong(){const k='#2a1c18',l='#6d4a3a',g='#ffc43a';for(const s of[-1,1]){L('#d8d2ce',.22,s*6,0,s*6,-9);for(let i=0;i<4;i++)V(i%2?'#fff':g,s*6-1.7+i*.3,-6.4-i*1.1,s*6-1.1+i*.25,-7.4-i*1.1,s*6+1.1-i*.25,-7.4-i*1.1,s*6+1.7-i*.3,-6.4-i*1.1)}
+  B('#e9dcc8',-5,-1.3,10,1.3);B('#c8401a',-4.2,-2.6,8.4,1.3);B(g,-4.2,-2.7,8.4,.35);for(let i=0;i<7;i++)E(['#ffb81f','#ff8ad0','#8bd63a'][i%3],-3.4+i*1.13,-1.5,.35);
+  E(k,-2.1,-3.3,2.3,1.1);E(k,2.1,-3.3,2.3,1.1);E(l,-2.3,-3.6,1.6,.4);E(l,2.3,-3.6,1.6,.4);V('#c8401a',-2.2,-3,-1.9,-5,1.9,-5,2.2,-3);V(k,-1.9,-4.8,-2.7,-8.6,-1.5,-9.4,1.5,-9.4,2.7,-8.6,1.9,-4.8);E(l,-1,-7.9,1,.75);E(l,1,-7.9,1,.75);V(g,-1.7,-9.2,1.7,-9.2,0,-7.6);
+  E(k,0,-10.9,1.45,1.7);E(k,-1.45,-10.8,.35,.6);E(k,1.45,-10.8,.35,.6);for(const s of[-.55,.55]){E('#fff',s,-11.1,.34,.24);E('#000',s,-11.1,.14);L(l,.16,s*1.7,-11.7,s*.4,-11.6)}L('#fff',.22,-.5,-10.1,0,-9.95,.5,-10.1);L('#0d0807',.3,-.9,-10.4,0,-10.55,.9,-10.4);V(g,-1.5,-11.7,-1.3,-12.6,-.7,-12.3,0,-14.4,.7,-12.3,1.3,-12.6,1.5,-11.7);
+  L(k,1.15,-2.5,-8.4,-3.6,-6.4,-2.2,-5.6);L(k,1.15,2.5,-8.4,3.6,-6.4,2.2,-5.6);L('#7a4a1c',.55,-5,-5.7,5,-5.5);L(g,.6,-5.1,-5.7,-4.3,-5.68);L(g,.6,4.4,-5.52,5.1,-5.5);E(k,-2.2,-5.6,.6);E(k,2.2,-5.6,.6)},
+ psarnath(){const k='#f4c94f',d='#b9791f',l='#fff0b8';B(k,-18,-6.4,36,6.4);for(let i=0;i<9;i++){B('#6b2a12',-17+i*3.9,-3.8,2.8,3.8);V(i%2?'#e3260b':'#f4f1ee',-17.4+i*3.9,-3.6,-17+i*3.9,-4.6,-14.2+i*3.9,-4.6,-13.8+i*3.9,-3.6)}B(l,-18.6,-7,37.2,.7);
+  B(k,-8,-10,16,3.4);for(let i=0;i<8;i++)B(d,-7.4+i*1.95,-9.4,1.1,2.2);B(l,-8.5,-10.5,17,.6);
+  for(const s of[-1,1]){const x=s*12;B(k,x-3,-15,6,15);B(l,x-3,-15,.9,15);B(d,x-.9,-8.6,1.8,5);for(let i=0;i<3;i++){B(l,x-3.4+i*.8,-15.6-i*1.5,6.8-i*1.6,.6);B(k,x-2.9+i*.8,-17-i*1.5,5.8-i*1.6,1.5)}E('#fff',x,-12.3,2.1);E('#241a16',x,-12.3,1.75);E('#fff8e4',x,-12.3,1.55);L('#241a16',.26,x,-13.4,x,-12.3,x+.9,-11.9);B(d,x-.25,-21.6,.5,2.2)}
+  B('#e3260b',-5.2,-8,10.4,1.7,.2);c.fillStyle='#fff';c.font='400 1.4px Koulen';c.textAlign='center';c.fillText('ផ្សារណាត់',0,-6.7)},
+ vattanac(){c.fillStyle='#8ea3c4';c.beginPath();c.moveTo(-6.5,0);c.bezierCurveTo(-10,-14,-10,-30,-3,-46);c.bezierCurveTo(4,-42,6,-36,6.4,-30);c.lineTo(9.6,-29);c.lineTo(9.8,-23.4);c.lineTo(7,-22.6);c.bezierCurveTo(8,-14,7.4,-6,6.5,0);c.fill();c.save();c.clip();V('#c9d8ee',-10,0,-10,-46,-5,-46,-6,-20,-4,0);for(let i=0;i<29;i++){L('#4d6288',.16,-11,-i*1.65,10,-i*1.65);for(let j=0;j<11;j++)if(hash(i*9+j)>.62)B('#ffdc7a',-9.6+j*1.9,-1.65*i-1.35,1.2,.95)}c.restore();B('#3d4f72',6.4,-29.4,3.3,6);B('#ffcf5a',6.8,-28.4,2.6,3.8);L('#ff5a1f',.7,-3,-46,1,-43.4,4,-39,5.8,-33);B('#d8d2ce',-9,-3,18,3);B('#ffdc7a',-6,-2.6,12,2.6)},
+ brug(){const k='#d9c8ba',d='#7a6a60';for(const x of[-24,-12,0,12,24]){B('#a3948a',x-1.2,-4,2.4,4);B(d,x+.4,-4,.8,4)}B(d,-26,-4.8,52,1.1);
+  for(const m of[-18,18]){L(k,.8,m-6,-4.6,m-3.6,-10.4,m+3.6,-10.4,m+6,-4.6);for(let j=0;j<4;j++)L(k,.42,m-5+j*3,-4.7,m-3.4+j*2.3,-10.3,m-2+j*3,-4.7)}
+  for(let i=0;i<9;i++)B(k,-11.6+i*2.8,-7,.45,2.4);B(k,-12,-7.2,24,.5);for(let i=0;i<5;i++)L('#b98a5a',.35,-5+i*2.6,-4,-2.4+i*2.6,0);for(const x of[-24,-8,8,24]){L(k,.26,x,-4.8,x,-13);E('#ffdc7a',x,-13.2,.7)}},
+ ijzerbrug(){const k='#5f8a86',l='#a9cfca';for(const x of[-19,0,19])B('#a3948a',x-1.4,-3.8,2.8,3.8);B('#3a4f4d',-21,-4.6,42,1);for(const m of[-9.5,9.5]){L(l,.7,m-9,-4.4,m-9,-11,m+9,-11,m+9,-4.4);for(let j=0;j<6;j++){L(k,.45,m-9+j*3,-4.4,m-6+j*3,-11);L(k,.45,m-6+j*3,-4.4,m-9+j*3,-11);L(l,.4,m-9+j*3,-4.4,m-9+j*3,-11)}}},
+ leeuwen(){B('#e9dcc8',-9,-1.4,18,1.4);B('#cdbda6',-8.2,-2.8,16.4,1.4);B('#c8401a',-8.2,-2.9,16.4,.4);
+  const f=s=>{c.save();c.translate(s*4,-2.9);c.scale(s,1);const g='#ffbf2e',d='#c9780a',l='#ffe38a';
+   L(d,.9,-2.4,-1,-3.9,-2.6,-3.3,-5.2);E(d,-3.2,-5.9,1,1.3);E(d,-.9,-1.6,2.6,1.9);E(g,-.7,-2.2,2.2,1.7);V(g,-2,-2.4,-1.4,-7.4,1.9,-7.4,2.4,-.2,.9,-.2,.6,-3);E(l,1,-5.4,.9,1.6);L(g,1.35,1.4,-4.4,1.9,-.7);E(l,2.3,-.45,1,.5);E(d,-.6,-.4,1.5,.5);
+   for(let i=0;i<12;i++){const a=i/12*Math.PI*2;E(i%2?d:'#e8950f',.6+Math.cos(a)*2.35,-8.7+Math.sin(a)*2.4,1.05)}E(g,.9,-8.7,2.05,2.05);E(d,-.1,-10.6,.5);E(l,2.2,-8,1.25,.95);E('#4a2208',3,-8.5,.42,.3);L('#4a2208',.24,2,-7.6,2.9,-7.45,3.3,-7.7);E('#fff',1.2,-9.3,.42);E('#2a1206',1.35,-9.3,.22);L('#7a4408',.26,.6,-10,1.5,-10.05);c.restore()};f(-1);f(1)},
+ doerian(){B('#e9dcc8',-7,-1,14,1);B('#cdbda6',-6,-1.9,12,.9);B('#e9dcc8',-1.8,-4.4,3.6,2.6);
+  E('#ff9a1f',-4.6,-3,1.5,1.2);V('#6fae2f',-4.6,-4,-5.4,-5.4,-4.6,-4.9,-3.8,-5.4);E('#b3203a',-2.8,-2.6,1.1);E('#7a1228',-2.8,-3.5,.5,.3);E('#e3260b',3,-2.6,1);E('#f2dc4a',5,-2.8,1.6,.9,-.5);E('#8bd63a',4.2,-3.9,.9);
+  c.fillStyle='#6f7d1e';c.beginPath();const n=34;for(let i=0;i<n*2;i++){const r=i%2?4.9:6.3,a=i/n*Math.PI;c.lineTo(Math.cos(a)*r*.9,-10.8+Math.sin(a)*r*1.12)}c.fill();
+  for(let j=-5;j<=5;j++)for(let i=-4;i<=4;i++){const x=i*1.1+(j%2?.55:0),y=j*1.06;if((x/4.5)**2+(y/5.5)**2>1)continue;V('#8f9e2a',x-.62,-10.8+y+.5,x,-10.8+y-.75,x+.62,-10.8+y+.5);V('#d2df5a',x-.62,-10.8+y+.5,x,-10.8+y-.75,x-.05,-10.8+y+.5)}
+  c.fillStyle='#fff3b0';c.beginPath();c.ellipse(1.2,-9,1.7,3,.2,0,7);c.fill();E('#ffd23a',1.2,-9.9,1.15,1.35);E('#ffd23a',1.3,-7.8,1.05,1.2);E('#ffe88a',.9,-10.3,.4);L('#6b4a24',1.1,0,-16.6,.5,-19);L('#4d8a33',1,.5,-18.6,3.4,-19.6);E('#5fa03c',3.6,-19.8,1.6,.7,-.3)},
+ hotel(){B('#fbf8f2',-13,-24,26,24);for(let j=0;j<7;j++){B('#b9ab9c',-13,-3.2*j-4.4,26,.5);for(let i=0;i<8;i++){B(hash(i+j*9)>.35?'#ffcf5a':'#4d3a34',-12.4+i*3.2,-3.2*j-3.7,2.4,2);B('#e9e0d4',-12.6+i*3.2,-3.2*j-2.3,2.8,.8)}}B('#e4d9cb',-14,-25,28,1.2);B('#e3260b',-9,-28.4,18,3,.3);c.fillStyle='#fff';c.font='800 1.9px Montserrat';c.textAlign='center';c.fillText('INDEPENDENCE',0,-26.2,16.6);V('#c8401a',-5,-3,-4,-4.4,4,-4.4,5,-3)}
+});
+const LSCHAAL={onafh:1.55,doerian:1.6,leeuwen:1.7,dambong:1.6,psarnath:1.3,gouverneur:1.5,pagode:1.45,station:1.35,museum:1.25,markt:1.3,pubstreet:1.35,centrale:1.15,centrale2:1.6,bayon:1.4,taprohm:1.25,takeo:1.3,zout:1.3,strand:1.2,hotel:1.15,brug:1,ijzerbrug:1,school:1.3,haven:1.15};
+const GROOT=new Set(['angkor','paleis','watphnom','centrale','stadion','bakheng','haven','brug']),lcache=new Map();
+/* een landmark als plaatje, met lichte rand zodat hij loskomt van de achtergrond */
+function lplaat(t){let p=lcache.get(t);if(p)return p;const w=GROOT.has(t)?92:48,h=50,q=GROOT.has(t)?15:22,maak=()=>{const e=document.createElement('canvas');e.width=w*q;e.height=(h+1.5)*q;return e},a=maak(),b=maak(),oud=c;
+ c=a.getContext('2d');c.translate(w*q/2,h*q);c.scale(q,q);lplaat.bezig=1;PLEK[t]();lplaat.bezig=0;c=oud;
+ const x=b.getContext('2d'),r=(GROOT.has(t)?.62:.42)*q;for(let i=0;i<16;i++)x.drawImage(a,Math.cos(i/8*Math.PI)*r,Math.sin(i/8*Math.PI)*r);x.globalCompositeOperation='source-in';x.fillStyle='#fff1c9';x.fillRect(0,0,b.width,b.height);x.globalCompositeOperation='source-over';x.drawImage(a,0,0);
+ const d=a.getContext('2d',{willReadFrequently:true}).getImageData(0,0,a.width,a.height).data;let x0=1e9,x1=0,y0=1e9;for(let j=0;j<a.height;j+=6)for(let i=0;i<a.width;i+=6)if(d[(j*a.width+i)*4+3]>60){x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j)}
+ p={e:b,w,h,bw:(x1-x0)/q+1.5,bh:h-y0/q+1,mx:(x0+x1)/2/q-w/2};lcache.set(t,p);return p}
+function landmark(t){const p=lplaat(t),r=Math.max(p.bw,p.bh)*.62;gloed('#ffb84a66',p.mx,-p.bh*.45,r);c.drawImage(p.e,-p.w/2,-p.h,p.w,p.h+1.5)}
+function landmarkIn(t,x,y,w,h){const p=lplaat(t),k=Math.min(w/p.bw,h/p.bh);c.save();c.translate(x+w/2-p.mx*k,y+h-.5);c.scale(k,k);c.drawImage(p.e,-p.w/2,-p.h,p.w,p.h+1.5);c.restore()}
+
+/* ---------- geluid ---------- */
+let ac,uitgang,ruis,motor=null,claxon=null,stil=haal('stil')=='1';
+const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0005,t+a+d)};
+const osc=(f,type='sawtooth')=>{const o=ac.createOscillator();o.type=type;o.frequency.value=f;return o};
+const filt=(type,f,q=.7,g=0)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.gain.value=g;return b};
+const keten=(...n)=>{for(let i=1;i<n.length;i++)n[i-1].connect(n[i]);return n[n.length-1]};
+const toon=(f,d,type='triangle',v=.12,naar=f,wacht=0)=>{if(!ac||stil)return;const o=osc(f,type),g=ac.createGain(),n=ac.currentTime+wacht;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(Math.max(20,naar),n+d);env(g,n,.006,v,d);keten(o,g,uitgang);o.start(n);o.stop(n+d+.05)};
+const sis=(d,f,v,q=.8,wacht=0,naar=f)=>{if(!ac||stil)return;const s=ac.createBufferSource(),b=filt('bandpass',f,q),g=ac.createGain(),n=ac.currentTime+wacht;s.buffer=ruis;s.loop=true;b.frequency.setValueAtTime(f,n);b.frequency.exponentialRampToValueAtTime(naar,n+d);env(g,n,.004,v*3.2,d);keten(s,b,g,uitgang);s.start(n,Math.random());s.stop(n+d+.05)};
+const vervorm=(()=>{const a=new Float32Array(257);for(let i=0;i<257;i++)a[i]=Math.tanh((i/128-1)*3.2);return a})();
+/* een elektrische claxon: twee schelle tonen (terts), vervormd membraan, trechterklank rond 2 tot 3 kHz */
+function maakClaxon(f1,f2,v,pan=0){if(!ac||stil)return null;const n=ac.currentTime,mix=ac.createGain(),w=ac.createWaveShaper(),g=ac.createGain(),st=[];mix.gain.value=.34;w.curve=vervorm;
+ for(const[f,t,a]of[[f1,'sawtooth',1],[f2,'sawtooth',.9],[f1*1.004,'square',.45],[f2*.997,'square',.4]]){const o=osc(f,t),q=ac.createGain();q.gain.value=a;o.frequency.setValueAtTime(f*.9,n);o.frequency.exponentialRampToValueAtTime(f,n+.045);keten(o,q,mix);o.start(n);st.push(o)}
+ const p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();if(p.pan)p.pan.value=pan;keten(mix,w,filt('highpass',330),filt('peaking',1150,1.1,5),filt('peaking',2600,1.4,11),filt('lowpass',5200),g,p,uitgang);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.012);
+ return{n,stop(t=ac.currentTime){t=Math.max(t,n+.16);g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+.06);for(const o of st)o.stop(t+.1)}}}
+const GEL={
+ toet(){claxon?.stop();claxon=maakClaxon(420,528,.3)},toetUit(){claxon?.stop();claxon=null},
+ ander(pan){const h=kies([[510,642],[590,590],[455,570]]),a=maakClaxon(...h,.07,pan);a?.stop(a.n+.13);if(a&&Math.random()<.6)setTimeout(()=>{const b=maakClaxon(...h,.07,pan);b?.stop(b.n+.24)},210)},
+ munt(){toon(1180,.1,'triangle',.16);toon(1760,.2,'triangle',.16,1760,.06)},
+ kassa(){sis(.05,3500,.25);sis(.05,2600,.25,1,.09);[1568,2093,2637].forEach((f,i)=>toon(f,.5,'sine',.13,f,.14+i*.03))},
+ klap(){sis(.28,900,.9,.5,0,180);sis(.5,3200,.35,3,.03,1500);toon(130,.28,'square',.5,40);for(let i=0;i<4;i++)toon(900+i*430,.22,'square',.035,820+i*400,.04+i*.05)},
+ kuil(){toon(150,.16,'sine',.55,45);sis(.09,420,.6);sis(.12,2400,.16,4,.07)},
+ weg(){toon(980,.75,'sine',.2,170);sis(.2,500,.4,1,.75)},in_(){sis(.08,700,.4);toon(523,.12,'triangle',.18,523,.08);toon(784,.22,'triangle',.18,784,.17)},
+ einde(){this.klap();[392,349,311,233].forEach((f,i)=>toon(f,.36,'sawtooth',.09,f*.97,.5+i*.3))},
+ koe(){if(!ac||stil)return;const n=ac.currentTime,o=osc(150),g=ac.createGain(),b=filt('lowpass',420,4);o.frequency.setValueAtTime(135,n);o.frequency.linearRampToValueAtTime(178,n+.25);o.frequency.linearRampToValueAtTime(120,n+1.15);b.frequency.setValueAtTime(330,n);b.frequency.linearRampToValueAtTime(950,n+.35);b.frequency.linearRampToValueAtTime(420,n+1.1);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(.3,n+.12);g.gain.setValueAtTime(.3,n+.8);g.gain.exponentialRampToValueAtTime(.0005,n+1.2);keten(o,b,g,uitgang);o.start(n);o.stop(n+1.25)},
+ hond(){for(const w of[0,.2]){toon(520,.1,'sawtooth',.16,230,w);sis(.09,1100,.4,1.2,w,600)}},
+ kip(){for(let i=0;i<4;i++)toon(i<3?720:980,i<3?.05:.18,'sawtooth',.09,i<3?560:640,i*.095)},
+ aap(){for(let i=0;i<4;i++)toon(900+i*160,.09,'sawtooth',.09,1500,i*.1)}};
+/* tweetaktmotor: het tuk-tuk-tuk zit in het pulserende volume */
+function maakMotor(){const o=osc(70),o2=osc(105,'square'),q2=ac.createGain(),am=ac.createGain(),lf=osc(11,'square'),ld=ac.createGain(),lp=filt('lowpass',900,1.2),g=ac.createGain(),rs=ac.createBufferSource(),rg=ac.createGain();q2.gain.value=.35;am.gain.value=.55;ld.gain.value=.42;g.gain.value=0;rs.buffer=ruis;rs.loop=true;rg.gain.value=.16;
+ keten(lf,filt('lowpass',60),ld,am.gain);o.connect(am);keten(o2,q2,am);keten(rs,filt('bandpass',700,.8),rg,am);keten(am,filt('highpass',110),filt('peaking',520,1,6),lp,g,uitgang);for(const n of[o,o2,lf,rs])n.start();motor={o,o2,lf,lp,g}}
+function motorStand(v,aan){if(!motor)return;const n=ac.currentTime;motor.g.gain.setTargetAtTime(aan&&!stil?.22:0,n,.06);motor.o.frequency.setTargetAtTime(52+v*3.6,n,.09);motor.o2.frequency.setTargetAtTime(78+v*5.5,n,.09);motor.lf.frequency.setTargetAtTime(7+v*.72,n,.09);motor.lp.frequency.setTargetAtTime(650+v*38,n,.1)}
+function maakUitgang(){uitgang=ac.createGain();uitgang.gain.value=.9;const k=ac.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=6;keten(uitgang,k,ac.destination);const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ruis=b}
+function startGeluid(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();maakUitgang();maakMotor()}if(ac.state!='running')ac.resume()?.catch?.(()=>{})}catch{ac=null}}
+addEventListener('pointerdown',()=>{if(ac&&ac.state!='running')startGeluid()},true);addEventListener('touchend',()=>{if(ac&&ac.state!='running')startGeluid()},true);
+const knopGeluid=()=>{$('geluid').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${stil?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M20 6q5 6 0 12"/>'}</svg>`;$('geluid').setAttribute('aria-pressed',!stil)};
+
+/* ---------- plattegrond naar netwerk ---------- */
+const dist=(a,b,x,y)=>Math.hypot(a-x,b-y);
+const opSeg=(s,x,y)=>{const t=klem(((x-s.ax)*s.dx+(y-s.ay)*s.dy)/s.l2,0,1),qx=s.ax+s.dx*t,qy=s.ay+s.dy*t;return{t,x:qx,y:qy,d:Math.hypot(x-qx,y-qy)}};
+const binnen=(p,x,y)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r};
+function bouwStad(s){
+ if(s.net)return s.net;const f=s.f,lijnen=s.straten.map(q=>{const[naam,b,p]=q.split('|');return{naam,hw:b=='2'?7:5.2,groot:b=='2',p:p.split(' ').map(v=>v.split(',').map(Number))}});
+ const pseg=(a,b)=>({ax:a[0],ay:a[1],dx:b[0]-a[0],dy:b[1]-a[1],l2:(b[0]-a[0])**2+(b[1]-a[1])**2||1e-6});
+ for(const l of lijnen)for(const i of[0,l.p.length-1]){let best=null;const[x,y]=l.p[i];for(const m of lijnen)if(m!=l)for(let j=1;j<m.p.length;j++){const q=opSeg(pseg(m.p[j-1],m.p[j]),x,y);if(q.d<11&&(!best||q.d<best.d))best=q}if(best)l.p[i]=[best.x,best.y]}
+ const los=[];for(const l of lijnen)for(let j=1;j<l.p.length;j++)los.push({...pseg(l.p[j-1],l.p[j]),l,k:[0,1]});
+ for(let i=0;i<los.length;i++)for(let j=i+1;j<los.length;j++){const a=los[i],b=los[j],n=a.dx*b.dy-a.dy*b.dx;
+  if(Math.abs(n)>1e-6){const t=((b.ax-a.ax)*b.dy-(b.ay-a.ay)*b.dx)/n,u=((b.ax-a.ax)*a.dy-(b.ay-a.ay)*a.dx)/n;if(t>-.001&&t<1.001&&u>-.001&&u<1.001){a.k.push(klem(t,0,1));b.k.push(klem(u,0,1))}}
+  for(const[p,q]of[[a,b],[b,a]])for(const e of[0,1]){const r=opSeg(p,q.ax+q.dx*e,q.ay+q.dy*e);if(r.d<.6)p.k.push(r.t)}}
+ const N=[],K=(x,y)=>{let i=N.findIndex(n=>dist(n.x,n.y,x,y)<3*f);if(i<0){i=N.length;N.push({x,y,e:[]})}return i},Sg=[];
+ for(const a of los){a.k.sort((p,q)=>p-q);let vp=null;for(const t of a.k){const k=K((a.ax+a.dx*t)*f,(a.ay+a.dy*t)*f);if(vp!==null&&k!=vp&&!Sg.some(z=>(z.a==vp&&z.b==k)||(z.a==k&&z.b==vp))){const A=N[vp],B_=N[k],g={a:vp,b:k,ax:A.x,ay:A.y,dx:B_.x-A.x,dy:B_.y-A.y,hw:a.l.hw,naam:a.l.naam,groot:a.l.groot};g.l2=g.dx**2+g.dy**2;g.len=Math.sqrt(g.l2);g.ux=g.dx/g.len;g.uy=g.dy/g.len;A.e.push(Sg.length);B_.e.push(Sg.length);Sg.push(g)}vp=k}}
+ for(const n of N)n.r=Math.max(...n.e.map(i=>Sg[i].hw),0);
+ const net={N,S:Sg,lijnen,rond:s.rotondes.map(r=>({x:r[0]*f,y:r[1]*f,R:r[2]*f,r:r[3]*f})),water:s.water.map(p=>p.map(v=>v.map(q=>q*f))),land:s.land.map(p=>p.map(v=>v.map(q=>q*f))),riv:s.rivieren.map(r=>({w:r[0]*f/2,p:r.slice(1).map(v=>v.map(q=>q*f))})),spoor:(s.spoor||[]).map(v=>v.map(q=>q*f)),decor:[],plek:[]};
+ const wegD=(x,y)=>{let m=1e9;for(const g of Sg)m=Math.min(m,opSeg(g,x,y).d-g.hw);for(const r of net.rond)m=Math.min(m,dist(r.x,r.y,x,y)-r.R);return m};
+ const nat=(x,y)=>(net.water.some(p=>binnen(p,x,y))&&!net.land.some(p=>binnen(p,x,y)))||net.riv.some(r=>r.p.some((q,i)=>i&&opSeg(pseg(r.p[i-1],q),x,y).d<r.w+3));
+ for(const[naam,t,px,py]of s.plekken){let x=px*f,y=py*f;const inRond=net.rond.find(r=>dist(r.x,r.y,x,y)<r.R);let best=null;Sg.forEach((g,i)=>{const q=opSeg(g,x,y);if(!best||q.d-g.hw<best.m)best={...q,i,m:q.d-g.hw}});
+  if(!inRond&&best.m<19&&!t.includes('brug')&&t!='leeuwen'){const h=best.d>.5?[(x-best.x)/best.d,(y-best.y)/best.d]:[-Sg[best.i].uy,Sg[best.i].ux],m=Sg[best.i].hw+(t=='pubstreet'?9:GROOT.has(t)?26:19);x=best.x+h[0]*m;y=best.y+h[1]*m}
+  net.plek.push({naam,t,x,y,reik:inRond?inRond.r+5.5:9.5,i:best.i,s:best.t,sx:best.x,sy:best.y})}
+ // bebouwing langs elke straat, op een vast raster zodat die altijd gelijk is
+ const vak=new Set();Sg.forEach((g,gi)=>{const n=Math.floor(g.len/10);for(let i=0;i<n;i++)for(const k of[-1,1]){const r=hash(gi*31+i*2.7+k),a=(i+.5)*10+r*2,af=g.hw+4.4+r*1.6,x=g.ax+g.ux*a-g.uy*k*af,y=g.ay+g.uy*a+g.ux*k*af;if(wegD(x,y)<3||nat(x,y)||net.plek.some(p=>dist(p.x,p.y,x,y)<(GROOT.has(p.t)?40:27)||opSeg(pseg([p.x,p.y],[p.sx,p.sy]),x,y).d<9))continue;const sl=Math.round(x/7)+','+Math.round(y/7);if(vak.has(sl))continue;vak.add(sl);
+  const kern=dist(s.kern[0]*f,s.kern[1]*f,x,y)<s.kern[2]*f*(.75+r*.5),bos=s.id=='siem-reap'&&y<600*f,h=hash(gi*7.7+i*1.9+k*3),lijst=bos?s.buiten:kern?s.rand:s.buiten;if(!kern&&!bos&&h<.18)continue;net.decor.push({s:lijst[Math.floor(hash(gi*3.1+i*5.3+k)*lijst.length)],x,y,r,n:gi*3+i+(k>0?7:0)});
+  if((bos||!kern)&&h>.35){const e=af+9+h*8,X=g.ax+g.ux*(a+4)-g.uy*k*e,Y=g.ay+g.uy*(a+4)+g.ux*k*e;if(wegD(X,Y)>4&&!nat(X,Y)&&!net.plek.some(p=>dist(p.x,p.y,X,Y)<(GROOT.has(p.t)?40:27)))net.decor.push({s:s.buiten[Math.floor(h*97)%s.buiten.length],x:X,y:Y,r:h,n:gi+i})}}});
+ return s.net=net
+}
+function vanaf(net,i,s){ // afstanden van alle kruispunten tot punt s op straat i
+ const D=net.N.map(()=>1e9),g=net.S[i],klaar=new Uint8Array(D.length);D[g.a]=g.len*s;D[g.b]=g.len*(1-s);
+ for(;;){let k=-1;for(let j=0;j<D.length;j++)if(!klaar[j]&&D[j]<1e9&&(k<0||D[j]<D[k]))k=j;if(k<0)return D;klaar[k]=1;for(const e of net.N[k].e){const z=net.S[e],m=z.a==k?z.b:z.a;if(D[k]+z.len<D[m])D[m]=D[k]+z.len}}
+}
+const dichtbij=(net,x,y)=>{let b=null;net.S.forEach((g,i)=>{const q=opSeg(g,x,y);q.m=q.d-g.hw;q.i=i;if(!b||q.m<b.m)b=q});return b};
+function route(net,D,doel,q,a){ // punten van hier naar het doel
+ const g=net.S[q.i],p=[[q.x,q.y]];if(q.i==doel.i){p.push([doel.sx,doel.sy]);return{p,len:dist(q.x,q.y,doel.sx,doel.sy)}}
+ const mee=Math.cos(a)*g.ux+Math.sin(a)*g.uy,la=q.t*g.len+D[g.a]+(mee>.3?26:0),lb=(1-q.t)*g.len+D[g.b]+(mee<-.3?26:0);let k=la<lb?g.a:g.b,len=k==g.a?q.t*g.len+D[k]:(1-q.t)*g.len+D[k];
+ for(let i=0;i<200;i++){p.push([net.N[k].x,net.N[k].y]);const dg=net.S[doel.i];if((k==dg.a&&D[k]>=dg.len*doel.s-.1)||(k==dg.b&&D[k]>=dg.len*(1-doel.s)-.1)){p.push([doel.sx,doel.sy]);break}let n=-1;for(const e of net.N[k].e){const z=net.S[e],m=z.a==k?z.b:z.a;if(Math.abs(D[m]+z.len-D[k])<.01){n=m;break}}if(n<0){p.push([doel.sx,doel.sy]);break}k=n}
+ return{p,len}
+}
+function langs(p,af){for(let i=1;i<p.length;i++){const l=dist(...p[i-1],...p[i]);if(af<=l&&l>0){const t=af/l,dx=(p[i][0]-p[i-1][0])/l,dy=(p[i][1]-p[i-1][1])/l;return{x:p[i-1][0]+dx*l*t,y:p[i-1][1]+dy*l*t,dx,dy}}af-=l}return null}
+
+/* ---------- kaart tekenen ---------- */
+function plattegrond(s,w,h,x0,y0,k,o={}){ // k = beeldpixels per spelmeter, x0,y0 = midden
+ const net=bouwStad(s);c.save();c.translate(w/2-x0*k,h/2-y0*k);c.lineCap=c.lineJoin='round';const pad=p=>{c.beginPath();p.forEach(q=>c.lineTo(q[0]*k,q[1]*k))};
+ for(const p of net.water){pad(p);c.fillStyle='#123a44';c.fill()}for(const p of net.land){pad(p);c.fillStyle=o.grond||'#111012';c.fill()}
+ for(const r of net.riv){pad(r.p);c.strokeStyle='#164b57';c.lineWidth=Math.max(1.5,r.w*2*k);c.stroke()}
+ if(net.spoor.length){pad(net.spoor);c.strokeStyle='#8d878a';c.lineWidth=Math.max(1,2*k);c.setLineDash([4,4]);c.stroke();c.setLineDash([])}
+ for(const gr of[false,true])for(const l of net.lijnen)if(l.groot==gr){c.beginPath();l.p.forEach(q=>c.lineTo(q[0]*s.f*k,q[1]*s.f*k));c.strokeStyle=gr?'#ff7a1a':'#a8674a';c.lineWidth=Math.max(gr?2:1.1,l.hw*(gr?1.7:1.3)*k);c.stroke()}
+ for(const r of net.rond){c.beginPath();c.arc(r.x*k,r.y*k,Math.max(2.5,r.R*.8*k),0,7);c.strokeStyle='#ff7a1a';c.lineWidth=2;c.stroke()}
+ o.extra?.(k);c.restore()
+}
+function stadsmaat(s){const net=bouwStad(s),p=net.plek;let a=1e9,b=1e9,d=-1e9,e=-1e9;for(const q of p){a=Math.min(a,q.x);d=Math.max(d,q.x);b=Math.min(b,q.y);e=Math.max(e,q.y)}return{x:(a+d)/2,y:(b+e)/2,w:d-a+150,h:e-b+150}}
+
+/* ---------- camera ---------- */
+const doek=$('doek'),hoofd=doek.getContext('2d'),CD=7.6,NAB=1.6,ZICHT=175;
+let W=0,H=0,HY=0,F=0,CH=0,S=null,stand='menu',vorig=0,links=0,rechts=0,duim=0,remt=false,cam={x:0,y:0,a:0,c:1,s:0};
+function maat(){const r=doek.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;doek.width=W*d;doek.height=H*d;hoofd.setTransform(d,0,0,d,0,0);HY=H*.36;F=Math.min(W*.92,H*.62);CH=(H*.735-HY)*CD/F}
+const zicht=(x,y)=>{const rx=x-cam.x,ry=y-cam.y;return[rx*cam.c+ry*cam.s,-rx*cam.s+ry*cam.c]}; // [diepte, opzij]
+const sx=(d,l)=>W/2+l*F/d,sy=d=>HY+CH*F/d;
+function vlak(k,pt){ // grondvlak met afsnijding vlak voor de camera
+ const v=pt.map(p=>zicht(p[0],p[1]));let ver=true;for(const q of v)if(q[0]>NAB){ver=false;break}if(ver)return;
+ c.fillStyle=k;c.beginPath();for(let i=0;i<v.length;i++){const a=v[i],b=v[(i+1)%v.length];if(a[0]>=NAB)c.lineTo(sx(a[0],a[1]),sy(a[0]));if((a[0]>=NAB)!=(b[0]>=NAB)){const t=(NAB-a[0])/(b[0]-a[0]),l=a[1]+(b[1]-a[1])*t;c.lineTo(sx(NAB,l),sy(NAB))}}c.fill()
+}
+const strook=(k,ax,ay,bx,by,h,o=0)=>{const l=dist(ax,ay,bx,by)||1,nx=-(by-ay)/l,ny=(bx-ax)/l;vlak(k,[[ax+nx*(o-h),ay+ny*(o-h)],[bx+nx*(o-h),by+ny*(o-h)],[bx+nx*(o+h),by+ny*(o+h)],[ax+nx*(o+h),ay+ny*(o+h)]])};
+const schijf=(k,x,y,r,n=14)=>vlak(k,Array.from({length:n},(_,i)=>[x+Math.cos(i/n*Math.PI*2)*r,y+Math.sin(i/n*Math.PI*2)*r]));
+
+function lucht(){
+ const s=S.stad;let g=c.createLinearGradient(0,0,0,HY);s.lucht.forEach((k,i)=>g.addColorStop([0,.55,1][i],k));c.fillStyle=g;c.fillRect(-20,-20,W+40,HY+22);
+ const az=a=>{let d=a-cam.a;d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)<1.25?W/2+Math.tan(d)*F:null},zon=az(Math.PI),d='#1a0709',u=F*.5;
+ if(zon!==null){g=c.createRadialGradient(zon,HY*.9,0,zon,HY*.9,u*1.3);g.addColorStop(0,'#ffe08acc');g.addColorStop(.25,'#ff9a2a77');g.addColorStop(1,'#ff6a0000');c.fillStyle=g;c.fillRect(-20,0,W+40,HY);E('#ffe9a8',zon,HY*.84,u*.16)}
+ for(let i=0;i<16;i++){const f=(hash(i)+S.t*(.02+hash(i+9)*.03))%1;E(`rgba(255,${120+hash(i+3)*110|0},40,${(1-f)*.6})`,((hash(i+20)+cam.a*.3+9)%1)*W,HY*(1-f),1+hash(i+5)*1.2)}
+ const berg=(a,b,h)=>{const x=az(a);if(x!==null){c.fillStyle=d;c.beginPath();c.moveTo(x-b*u,HY+1);c.quadraticCurveTo(x-b*u*.35,HY-h*u*1.25,x,HY-h*u);c.quadraticCurveTo(x+b*u*.45,HY-h*u*.95,x+b*u,HY+1);c.fill();return x}return null};
+ if(s.id=='kampot'){berg(-2.75,1.3,.34);berg(2.95,1.5,.42);berg(2.45,1,.24)}
+ if(s.id=='battambang'){const x=berg(2.5,.6,.26);berg(2.75,.45,.16);if(x!==null)for(let i=0;i<60;i++){const f=(i/60+S.t*.03)%1,X=x+f*u*1.5,y=HY-(.26+f*.5+Math.sin(f*9+S.t)*.05+hash(i)*.07)*u,v=Math.sin(S.t*14+i)*2;L('#120406',1.3,X-3,y-v,X,y,X+3,y-v)}}
+ if(s.id=='sihanoukville')berg(-.6,1.1,.18);
+ for(let i=0;i<72;i++){const x=az(i/72*Math.PI*2);if(x===null)continue;const h=(s.id=='phnom-penh'||s.id=='sihanoukville'?.03+hash(i+60)*.1:.02+hash(i+60)*.03)*u,b=u*(.05+hash(i+5)*.08);if(s.id=='sihanoukville'&&i>30&&i<52)continue;hash(i)>.4?B(d,x-b/2,HY-h,b,h+1):E(d,x,HY-1,b*.7,h*.7)}
+}
+/* zware plaatjes een keer tekenen en daarna kopieren */
+const voorraad=new Map(),VAST={pand:[9,16],koloniaal:[9,10],flat:[9,28],bouw:[14,26],hut:[8,8],palm:[7,10],boom:[7,8],lamp:[4,6],kraam:[5,4],rijst:[5,3],peper:[5,5],ruine:[7,8]};
+function plaatje(o){const[w,h]=VAST[o.s],n=o.s=='pand'?20:12,k=o.s+(o.n%n);let p=voorraad.get(k);if(!p){const q=22,e=document.createElement('canvas');e.width=w*q;e.height=(h+.6)*q;const oud=c;c=e.getContext('2d');c.translate(w*q/2,h*q);c.scale(q,q);T[o.s]({...o,n:o.n%n,r:hash(o.n%n)},0);c=oud;p={e,w,h};voorraad.set(k,p)}c.drawImage(p.e,-p.w/2,-p.h,p.w,p.h+.6)}
+
+/* ---------- spelverloop ---------- */
+const BONUS=new Set(['geld','krans']);
+const MAAT={brommer:.6,suv:1.25,truck:1.5,kar:.8,hond:.5,kip:.3,koe:1,aap:.4,toerist:.4,doerian:.45,trein:1.5,kuil:.55,geld:.9,krans:.9};
+function nieuw(stad){
+ const net=bouwStad(stad),q=dichtbij(net,stad.start[0]*stad.f,stad.start[1]*stad.f),g=net.S[q.i];
+ S={stad,net,t:0,v:5,x:q.x,y:q.y,a:Math.atan2(g.uy,g.ux),st:0,riel:0,nog:3,grip:100,dingen:[],klant:null,gebracht:0,kwijt:0,reeks:0,immuun:1.5,schud:0,hobbel:0,toet:0,q,rt:0,spawn:0,extra:6,straat:'',kuilen:0};
+ cam.a=S.a;kiesKlant();camera(1)
+}
+function zetDoel(d){S.doel=d;S.D=vanaf(S.net,d.i,d.s);reroute()}
+function reroute(){S.route=route(S.net,S.D,S.doel,S.q,S.a);S.rt=.35}
+function kiesKlant(){let d,D=vanaf(S.net,S.q.i,S.q.t),i=0;do{const e=Math.floor(R()*S.net.S.length),g=S.net.S[e],t=.2+R()*.6;d={i:e,s:t,sx:g.ax+g.dx*t,sy:g.ay+g.dy*t,len:Math.min(D[g.a]+g.len*t,D[g.b]+g.len*(1-t))}}while((d.len<80||d.len>210)&&i++<300);
+ let w;do w=kies(KLANTEN);while(w==S.vorige);S.vorige=w;d.wie=w;d.soort='op';zetDoel(d)}
+function kiesBestemming(){const D=vanaf(S.net,S.q.i,S.q.t),a=S.net.plek.map(p=>{const g=S.net.S[p.i];return{...p,len:Math.min(D[g.a]+g.len*p.s,D[g.b]+g.len*(1-p.s)),soort:'af'}}).filter(p=>p.len<1e8);const v=a.filter(p=>p.len>260&&p.naam!=S.laatste).sort((p,q)=>p.len-q.len);let b=v.filter(p=>p.len<800);if(b.length<2)b=v.slice(0,3);const d=kies(b);S.laatste=d.naam;S.ritlen=d.len;S.ritt=0;zetDoel(d)}
+let roepT;const roep=(m,d=1700)=>{const e=$('roep');e.textContent=m;e.classList.add('aan');clearTimeout(roepT);roepT=setTimeout(()=>e.classList.remove('aan'),d)};
+const fooi=()=>Math.max(0,1-Math.max(0,S.ritt-S.ritlen/19)/(S.ritlen/11));
+
+function strooi(){
+ let p,ri;if(R()<.6&&S.route.len>70){p=langs(S.route.p,75+R()*70)}if(!p){for(let i=0;i<25&&!p;i++){const g=kies(S.net.S),t=R(),x=g.ax+g.dx*t,y=g.ay+g.dy*t,d=dist(x,y,S.x,S.y);if(d>75&&d<165)p={x,y,dx:g.ux,dy:g.uy}}}if(!p)return;
+ if(dist(p.x,p.y,S.doel.sx,S.doel.sy)<16)return;const q=dichtbij(S.net,p.x,p.y),g=S.net.S[q.i],z=kies(S.stad.gevaar),o={s:z,x:p.x,y:p.y,vx:0,vy:0,r:R(),n:R()*99|0,k:kies(['#37b6c4','#8bd63a','#ff8ad0','#ffb81f'])},nx=-g.uy,ny=g.ux;
+ if(['brommer','suv','truck'].includes(z)){if(q.t*g.len<6||(1-q.t)*g.len<6)return;o.e=q.i;o.p=q.t*g.len;o.dir=R()<.5?1:-1;o.v=z=='truck'?5:z=='suv'?7:6+R()*4;o.lading=R()<.4;o.baan=g.hw*(.3+R()*.3);if(z=='truck'&&!g.groot)return}
+ else if(['koe','kip','doerian'].includes(z)){const k=kies([-1,1]),v=z=='koe'?1.1+R():z=='kip'?2.6+R():2+R()*1.6;o.x+=nx*k*(g.hw+1.5);o.y+=ny*k*(g.hw+1.5);o.vx=-nx*k*v;o.vy=-ny*k*v;o.over=1;o.wacht=z=='koe'?40:28}
+ else{const k=(R()*2-1)*g.hw*.72;o.x+=nx*k;o.y+=ny*k}
+ S.dingen.push(o)
+}
+function strooiExtra(){const p0=40+R()*60;if(S.nog<3&&R()<.45){const p=langs(S.route.p,p0+40);if(p)S.dingen.push({s:'krans',x:p.x,y:p.y,vx:0,vy:0,n:0});return}const zij=(R()-.5)*6;for(let i=0;i<4;i++){const p=langs(S.route.p,p0+30+i*5);if(p)S.dingen.push({s:'geld',n:i,x:p.x-p.dy*zij,y:p.y+p.dx*zij,vx:0,vy:0})}}
+function spoorTrein(){const p=S.net.spoor;if(!p.length||S.dingen.some(o=>o.s=='trein'))return;let len=0,cum=[0];for(let i=1;i<p.length;i++)cum.push(len+=dist(...p[i-1],...p[i]));let b=1e9,s0=0;for(let a=0;a<len;a+=12){const q=langs(p,a),d=dist(q.x,q.y,S.x,S.y);if(d<b){b=d;s0=a}}if(b>90)return;const k=kies([-1,1]);S.dingen.push({s:'trein',sp:s0-k*110,dir:k,v:15,x:-999,y:-999,vx:0,vy:0})}
+
+function klap(o){S.tel=(S.tel||0)+(BONUS.has(o.s)||S.immuun>0?0:1);
+ if(o.s=='geld'){o.weg=1;S.riel+=500;GEL.munt();return}
+ if(o.s=='krans'){o.weg=1;S.nog=Math.min(3,S.nog+1);roep('Jasmijn. Deuk eruit!');GEL.kassa();return}
+ if(S.immuun>0)return;roep(kies(KREET[o.s]));S.schud=.4;
+ if(o.s=='kuil'){S.grip-=30;S.v*=.72;S.immuun=.5;S.hobbel=1;GEL.kuil();if(++S.kuilen%3)return;roep('Drie kuilen gepakt. Dat is een deuk.')}
+ else if(o.s=='aap'){const n=Math.min(S.riel,2000);S.riel-=n;S.grip-=12;S.immuun=.6;o.weg=1;GEL.aap();if(n)roep(`De aap jat ${nl(n)} riel!`);return}
+ else{S.grip-=40;S.v=Math.min(S.v*.35,6);if(o.e!=null)o.v=0;const d=dist(o.x,o.y,S.x,S.y)||1;if(['hond','kip','toerist','doerian'].includes(o.s)){o.vlucht=1;o.vx=(o.x-S.x)/d*7;o.vy=(o.y-S.y)/d*7}else o.door=2.5}
+ S.nog--;S.reeks=0;S.immuun=2;GEL.klap();({hond:'hond',kip:'kip',koe:'koe'})[o.s]&&setTimeout(()=>GEL[o.s](),160);navigator.vibrate?.(120);if(S.nog<=0)einde()
+}
+function toeter(){if(stand!='rijdt'||S.toet>0)return;S.toet=.45;let koe=0;
+ for(const o of S.dingen){const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy);if(d>34||dx*Math.cos(S.a)+dy*Math.sin(S.a)<0)continue;
+  if(['hond','kip','aap','toerist'].includes(o.s)&&!o.vlucht){const g=S.net.S[dichtbij(S.net,o.x,o.y).i],k=(-g.uy*dx+g.ux*dy)>=0?1:-1;o.vlucht=1;o.over=0;o.vx=-g.uy*k*6.5;o.vy=g.ux*k*6.5}
+  if(o.s=='brommer'&&o.e!=null)o.wijk=S.net.S[o.e].hw*.86;if(o.s=='koe')koe=1}
+ if(koe)setTimeout(()=>GEL.koe(),350);if(koe)roep(kies(['De koe heeft je gehoord. Meer niet.','De koe neemt het in overweging.']),1300)}
+
+function camera(k){let d=S.a-cam.a;d=Math.atan2(Math.sin(d),Math.cos(d));cam.a+=d*k;cam.c=Math.cos(cam.a);cam.s=Math.sin(cam.a);cam.x=S.x-cam.c*CD;cam.y=S.y-cam.s*CD}
+function stap(dt){
+ S.t+=dt;S.ritt+=dt;const top=16.5+Math.min(7,S.t/28);S.v+=remt?-22*dt:(top-S.v)*.8*dt;S.v=Math.max(3.4,S.v);
+ S.immuun-=dt;S.schud-=dt;S.toet-=dt;S.hobbel=Math.max(0,S.hobbel-dt*4);
+ const wil=klem(duim+rechts-links,-1,1);S.st+=(wil-S.st)*Math.min(1,dt*9);
+ const g0=S.net.S[S.q.i];if(Math.abs(wil)<.12){let r=Math.atan2(g0.uy,g0.ux),d=r-S.a;d=Math.atan2(Math.sin(d),Math.cos(d));if(d>Math.PI/2)d-=Math.PI;if(d<-Math.PI/2)d+=Math.PI;if(Math.abs(d)<.62&&S.q.t>0&&S.q.t<1)S.a+=d*Math.min(1,dt*2.4)}
+ const w=S.st*klem(31/S.v,1.35,2.5);S.a+=w*dt;S.x+=Math.cos(S.a)*S.v*dt;S.y+=Math.sin(S.a)*S.v*dt;
+ // binnen de straten blijven
+ S.q=dichtbij(S.net,S.x,S.y);let schuur=0;const rd=S.net.rond.find(r=>dist(r.x,r.y,S.x,S.y)<r.R-1);
+ const duw=(nx,ny,m)=>{S.x+=nx*m;S.y+=ny*m;const in_=Math.cos(S.a)*nx+Math.sin(S.a)*ny;if(in_<0){const tx=-ny,ty=nx,k=Math.cos(S.a)*tx+Math.sin(S.a)*ty>=0?1:-1;let d=Math.atan2(ty*k,tx*k)-S.a;d=Math.atan2(Math.sin(d),Math.cos(d));S.a+=d*Math.min(1,dt*7);schuur=-in_}};
+ if(rd){const d=dist(rd.x,rd.y,S.x,S.y);if(d<rd.r+1.1)duw((S.x-rd.x)/(d||1),(S.y-rd.y)/(d||1),rd.r+1.1-d)}
+ else{const g=S.net.S[S.q.i],m=S.q.d-(g.hw-.95);if(m>0)duw((S.q.x-S.x)/S.q.d,(S.q.y-S.y)/S.q.d,m)}
+ if(schuur>.12){S.v*=1-Math.min(.9,schuur*2.2)*dt*2;S.schuur=(S.schuur||0)+dt}else S.schuur=0;
+ if(S.klant){const wild=Math.abs(w)*S.v;S.grip=Math.min(100,S.grip+(wild>21?-(wild-21)*2.1:10)*dt-(schuur>.2?16*dt:0));
+  if(S.grip<=0){S.vliegt={wie:S.klant,t:0,kant:S.st>0?-1:1,x:S.x,y:S.y};S.klant=null;S.kwijt++;S.reeks=0;roep(kies(['Klant kwijt! Hij was toch al nat.','Je achterbank is opvallend leeg.','Uitgestapt. Onderweg. In een bocht.']),2200);GEL.weg();kiesKlant()}}
+ camera(Math.min(1,dt*6.5));
+ if((S.spawn-=dt)<0){S.spawn=.22;if(S.dingen.filter(o=>o.s!='geld').length<Math.min(30,8+S.gebracht*2+S.t*.05))strooi();spoorTrein()}
+ if((S.extra-=dt)<0){S.extra=6+R()*7;strooiExtra()}
+ const ca=Math.cos(S.a),sa=Math.sin(S.a);
+ for(const o of S.dingen){
+  if(o.door>0)o.door-=dt;if(o.e!=null&&!o.getoet&&dist(o.x,o.y,S.x,S.y)<9){o.getoet=1;if(R()<.35)GEL.ander(klem(((o.x-S.x)*-cam.s+(o.y-S.y)*cam.c)/7,-1,1))}
+  if(o.e!=null){let g=S.net.S[o.e];o.v+=((o.s=='truck'?5:7.5)-o.v)*dt*.5;o.p+=o.v*o.dir*dt;if(o.wijk)o.baan+=(o.wijk-o.baan)*dt*3;
+   if(o.p<0||o.p>g.len){const n=o.p<0?g.a:g.b,opt=S.net.N[n].e.filter(i=>i!=o.e);if(!opt.length)o.weg=1;else{o.e=kies(opt);g=S.net.S[o.e];o.dir=g.a==n?1:-1;o.p=o.dir>0?0:g.len;o.baan=Math.min(o.baan,g.hw*.6)}}
+   const tx=g.ax+g.ux*o.p-g.uy*o.baan*o.dir,ty=g.ay+g.uy*o.p+g.ux*o.baan*o.dir,k=o.los?Math.min(1,dt*5):1;o.x+=(tx-o.x)*k;o.y+=(ty-o.y)*k;o.los=1;o.a=Math.atan2(g.uy*o.dir,g.ux*o.dir)}
+  else if(o.s=='trein'){o.sp+=o.v*o.dir*dt;const p=langs(S.net.spoor,Math.max(0,o.sp));if(!p||o.sp<-200)o.weg=1;else{o.x=p.x;o.y=p.y}}
+  else{if(o.over&&o.wacht&&dist(o.x,o.y,S.x,S.y)<o.wacht)o.wacht=0;if(!o.over||!o.wacht){o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.s=='doerian')o.rol=(o.rol||0)+4*dt}}
+  const dx=o.x-S.x,dy=o.y-S.y,d=Math.hypot(dx,dy),voor=dx*ca+dy*sa;
+  if(!o.weg&&!(o.door>0)&&!(o.vlucht)&&d<MAAT[o.s]+.95){klap(o);if(stand!='rijdt')return}
+  if(d>200||(d>45&&voor<0)||(o.vlucht&&d>40)||(o.s=='kuil'&&d>30&&voor<0))o.weg=1}
+ S.dingen=S.dingen.filter(o=>!o.weg);
+ if((S.rt-=dt)<0)reroute();
+ if(dist(S.x,S.y,S.doel.sx,S.doel.sy)<(S.doel.reik||9.5)){
+  if(S.doel.soort=='op'){S.klant=S.doel.wie;S.grip=100;roep(S.klant.z,2300);GEL.in_();kiesBestemming()}
+  else{const maal=1+Math.min(8,S.reeks)*.25,tot=Math.round((3000+S.ritlen*8+S.ritlen*14*fooi()*(.4+S.grip*.006))*maal/100)*100;S.riel+=tot;S.gebracht++;S.reeks++;S.klant=null;roep(`${S.doel.naam}! +${nl(tot)} riel${maal>1?`, reeks ×${maal.toLocaleString('nl-NL')}`:''}`,2100);GEL.kassa();kiesKlant()}}
+ if(S.vliegt&&(S.vliegt.t+=dt)>1.3)S.vliegt=null
+}
+
+/* ---------- beeld ---------- */
+function teken(){
+ const net=S.net,s=S.stad;c=hoofd;c.save();c.clearRect(0,0,W,H);if(S.schud>0&&!rustig)c.translate((R()-.5)*14*S.schud,(R()-.5)*14*S.schud);
+ lucht();B(s.berm,-20,HY,W+40,H-HY+20);
+ for(const p of net.water)vlak('#15414c',p);for(const p of net.land)vlak(s.berm,p);
+ const zie=(ax,ay,bx,by)=>{const a=zicht(ax,ay),b=zicht(bx,by);return Math.max(a[0],b[0])>0&&Math.min(a[0],b[0])<330&&!(a[1]<-260&&b[1]<-260)&&!(a[1]>260&&b[1]>260)};
+ for(const r of net.riv){r.p.forEach((q,i)=>{if(i&&zie(...r.p[i-1],...q)){strook('#0f2f38',...r.p[i-1],...q,r.w+1.4)}});r.p.forEach((q,i)=>{if(i&&zie(...r.p[i-1],...q)){strook('#1b5563',...r.p[i-1],...q,r.w);schijf('#1b5563',...q,r.w)}})}
+ const zs=net.S.filter(g=>zie(g.ax,g.ay,g.ax+g.dx,g.ay+g.dy)),kn=new Set();for(const g of zs){kn.add(g.a);kn.add(g.b)}
+ const knp=[...kn].map(i=>net.N[i]).filter(n=>{const v=zicht(n.x,n.y);return v[0]>-12&&v[0]<230});
+ const stoep='#8a7d76';for(const g of zs)strook(stoep,g.ax,g.ay,g.ax+g.dx,g.ay+g.dy,g.hw+.9);for(const n of knp)schijf(stoep,n.x,n.y,n.r+.9);for(const r of net.rond)schijf(stoep,r.x,r.y,r.R+.9,26);
+ for(const g of zs)strook(s.weg,g.ax,g.ay,g.ax+g.dx,g.ay+g.dy,g.hw);for(const n of knp)schijf(s.weg,n.x,n.y,n.r);for(const r of net.rond)schijf(s.weg,r.x,r.y,r.R,26);
+ for(const g of zs){const n=Math.floor(g.len/9);for(let i=0;i<n;i++){const a=(i+.25)*9;if(a<g.hw+2||a>g.len-g.hw-2)continue;const v=zicht(g.ax+g.ux*a,g.ay+g.uy*a);if(v[0]<-4||v[0]>120||Math.abs(v[1])>v[0]*1.2+20)continue;strook('#ffb81fb0',g.ax+g.ux*a,g.ay+g.uy*a,g.ax+g.ux*(a+3.6),g.ay+g.uy*(a+3.6),.1);if(g.groot&&v[0]<70)for(const k of[-1,1])strook('#f4f1ee66',g.ax+g.ux*a,g.ay+g.uy*a,g.ax+g.ux*(a+3.6),g.ay+g.uy*(a+3.6),.07,k*g.hw*.52)}}
+ for(const r of net.rond){schijf('#d9cbb4',r.x,r.y,r.r+.4,26);schijf('#3f7a2f',r.x,r.y,r.r-.3,26)}
+ net.spoor.forEach((q,i)=>{if(i&&zie(...net.spoor[i-1],...q)){strook('#5a4a40aa',...net.spoor[i-1],...q,1.5);for(const o of[-.7,.7])strook('#d8d2ce',...net.spoor[i-1],...q,.09,o)}});
+ let g=c.createLinearGradient(0,HY,0,HY+(H-HY)*.2);g.addColorStop(0,s.lucht[2]+'99');g.addColorStop(1,s.lucht[2]+'00');c.fillStyle=g;c.fillRect(-20,HY,W+40,(H-HY)*.2);
+ // route: pijlen op het asfalt
+ const kl=S.doel.soort=='op'?'#ff6a00':'#8bd63a';for(let i=0;i<15;i++){const a=14+i*8-(S.t*6%8),p=langs(S.route.p,a);if(!p)break;for(const q of net.rond){const X=p.x-p.dy*.6-q.x,Y=p.y+p.dx*.6-q.y,m=Math.hypot(X,Y),z=(q.r+q.R)/2;if(m<z){const n=m||1,t=(-Y/n)*p.dx+(X/n)*p.dy>=0?1:-1;p.x=q.x+X/n*z;p.y=q.y+Y/n*z;p.dx=-Y/n*t;p.dy=X/n*t}}const z=(b,o)=>[p.x+p.dx*b-p.dy*o,p.y+p.dy*b+p.dx*o];c.globalAlpha=klem(1-i/16,.15,.85);vlak(kl,[z(1.5,0),z(-.2,1.5),z(-1.3,1.5),z(.4,0),z(-1.3,-1.5),z(-.2,-1.5)])}c.globalAlpha=1;
+ {const d=S.doel,r=(d.reik||9.5)-.5+Math.sin(S.t*6)*.5;c.globalAlpha=.34;schijf(kl,d.sx,d.sy,r,24);c.globalAlpha=1;schijf(kl,d.sx,d.sy,2.2,16)}
+ // koplamp
+ {const z=(b,o)=>[S.x+Math.cos(S.a)*b-Math.sin(S.a)*o,S.y+Math.sin(S.a)*b+Math.cos(S.a)*o];c.globalAlpha=.1;vlak('#ffe9a8',[z(1.5,-.7),z(24,-5),z(24,5),z(1.5,.7)]);vlak('#ffe9a8',[z(1.5,-.5),z(14,-3),z(14,3),z(1.5,.5)]);c.globalAlpha=1}
+ const lijst=[],bij=(o,max,m)=>{const v=zicht(o.x,o.y);if(v[0]<2.4||v[0]>max||Math.abs(v[1])*F/v[0]>W/2+m*F/v[0])return;lijst.push({o,d:v[0],l:v[1],max})};
+ for(const o of net.decor)bij(o,ZICHT,7);for(const p of net.plek)bij(p,720,60);
+ for(const o of S.dingen){if(o.s=='kuil'){const v=zicht(o.x,o.y);if(v[0]>2&&v[0]<110){schijf('#8a7568',o.x,o.y,.95,12);schijf('#0b0809',o.x,o.y,.72,12)}}else bij(o,150,3)}
+ bij({s:'baken',x:S.doel.sx,y:S.doel.sy},900,4);if(S.doel.soort=='op'){const q=S.net.S[S.doel.i];bij({s:'klant',wie:S.doel.wie,x:S.doel.sx-q.uy*(q.hw+.2),y:S.doel.sy+q.ux*(q.hw+.2)},150,2)}
+ bij({s:'ik',x:S.x,y:S.y},99,9);lijst.sort((a,b)=>b.d-a.d);
+ for(const{o,d,l,max}of lijst){const k=F/d;c.save();c.translate(sx(d,l),sy(d));
+  if(o.s=='ik'){if(S.immuun>0&&S.nog<3&&Math.floor(S.t*14)%2)c.globalAlpha=.45;c.scale(k,k);let dr=S.a-cam.a;dr=Math.atan2(Math.sin(dr),Math.cos(dr));c.translate(0,-S.hobbel*.25-Math.abs(Math.sin(S.t*22))*.025);c.transform(1,0,klem(-dr*.5,-.3,.3),1,0,0);tuktuk(S.t,{klant:S.klant,helling:klem(-S.st*1.3,-1.4,1.4),nog:S.nog,stad:s.naam,rem:remt});
+   if(S.toet>0)for(const q of[0,1,2]){c.strokeStyle='#ffb81f';c.lineWidth=.07;c.globalAlpha=S.toet*2;c.beginPath();c.arc(0,-2.6,1.3+q*.35+(.45-S.toet)*2,-2.5,-.64);c.stroke()}}
+  else if(o.s=='baken'){const h=Math.max(16,d*.11);c.scale(k,k);c.globalAlpha=.8;const y=-h*.62-Math.sin(S.t*4)*h*.03,b=h*.12;V(kl,-b,y-b,b,y-b,0,y+b*.6);const gr=c.createLinearGradient(0,0,0,-h);gr.addColorStop(0,kl+'66');gr.addColorStop(1,kl+'00');c.fillStyle=gr;c.fillRect(-b*.5,-h,b,h)}
+  else if(o.t){c.globalAlpha=klem((max-d)/120,0,1)*klem((d-14)/14,.25,1);c.scale(k,k);c.save();{const z=LSCHAAL[o.t]||1.1;c.scale(z,z)}landmark(o.t);c.restore();if(d<110&&d>16){c.globalAlpha*=klem((110-d)/30,0,1);c.font='800 100px Montserrat';const m=klem(d*.045,1.1,3.2),w=c.measureText(o.naam).width*m/100;B('#08080ad0',-w/2-m*.6,.6-m*1.7,w+m*1.2,m*1.7,m*.3);c.fillStyle='#ffb81f';c.font=`800 ${m}px Montserrat`;c.textAlign='center';c.fillText(o.naam,0,.6-m*.5)}}
+  else{c.globalAlpha=klem((max+2-d)/30,0,1);if(d<CD-.5)c.globalAlpha*=VAST[o.s]?klem((d-2.4)/6,0,.55):.7;
+   if(VAST[o.s]){c.scale(k,k);plaatje(o)}
+   else{let z=o.s;if(o.a!=null){let h=o.a-cam.a;h=Math.atan2(Math.sin(h),Math.cos(h));if(Math.abs(h)>2.35)z=o.s=='brommer'?'tegen':o.s;else if(Math.abs(h)>.8){z=o.s+'Zij';if(h<0)c.scale(-1,1)}}const oo=o.vx||o.vy?{...o,vx:-o.vx*cam.s+o.vy*cam.c}:o;c.scale(k,k);T[z](z=='geld'?{...oo,z:0}:oo,S.t)}}
+  c.restore()}
+ if(S.vliegt){const f=S.vliegt,v=zicht(f.x,f.y),d=Math.max(5,v[0]),k=F/d;c.save();c.translate(sx(d,v[1]+f.kant*f.t*3),sy(d)-k*(1.4+f.t*6-f.t*f.t*5));c.scale(k,k);c.rotate(f.kant*f.t*9);c.translate(0,.9);mens(f.wie.c,f.wie.h,S.t*2,1);c.restore()}
+ c.restore()
+}
+/* kleine en grote kaart */
+const mk=$('mini').getContext('2d');
+function mini(){const e=$('mini'),d=Math.min(2,devicePixelRatio||1),w=e.clientWidth,h=e.clientHeight;if(!w)return;if(e.width!=Math.round(w*d)){e.width=Math.round(w*d);e.height=Math.round(h*d)}const oud=c;c=mk;c.setTransform(d,0,0,d,0,0);B('#0d0c0e',0,0,w,h);
+ const k=w/520;plattegrond(S.stad,w,h,S.x,S.y,k,{extra(){const kl=S.doel.soort=='op'?'#ffb81f':'#8bd63a';L(kl,3,...S.route.p.flat().map(v=>v*k));for(const p of S.net.plek)E('#f4f1ee',p.x*k,p.y*k,2.6);let dx=(S.doel.sx-S.x)*k,dy=(S.doel.sy-S.y)*k;const m=Math.min(1,(w/2-9)/Math.abs(dx||1e-6),(h/2-9)/Math.abs(dy||1e-6));E('#08080a',S.x*k+dx*m,S.y*k+dy*m,8);E(kl,S.x*k+dx*m,S.y*k+dy*m,6)}});
+ c.save();c.translate(w/2,h/2);c.rotate(S.a);V('#08080a',12,0,-9,8,-5,0,-9,-8);V('#fff',9.5,0,-6.5,5.6,-3.5,0,-6.5,-5.6);c.restore();c=oud}
+function groteKaart(){const e=$('kaartdoek'),r=e.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);e.width=r.width*d;e.height=r.height*d;const oud=c;c=e.getContext('2d');c.setTransform(d,0,0,d,0,0);const w=r.width,h=r.height,m=stadsmaat(S.stad),k=Math.min(w/m.w,h/m.h);B('#0d0c0e',0,0,w,h);
+ plattegrond(S.stad,w,h,m.x,m.y,k,{extra(){L(S.doel.soort=='op'?'#ffb81f':'#8bd63a',4,...S.route.p.flat().map(v=>v*k));E('#8bd63a',S.doel.sx*k,S.doel.sy*k,7);
+  const gz=[];c.textAlign='center';for(const p of S.net.plek)landmarkIn(p.t,p.x*k-21,p.y*k-30,42,34);for(const p of S.net.plek){c.font='800 12px Montserrat';const b=c.measureText(p.naam).width;let x=klem(p.x*k,m.x*k-w/2+b/2+6,m.x*k+w/2-b/2-6),y=p.y*k+17;for(let i=0;i<8&&gz.some(q=>Math.abs(q.x-x)<(q.b+b)/2+4&&Math.abs(q.y-y)<16);i++)y=p.y*k+(i%2?17+(i+1)*7:-34-i*6);gz.push({x,y,b});c.strokeStyle='#08080a';c.lineWidth=4;c.lineJoin='round';c.strokeText(p.naam,x,y);c.fillStyle='#f4f1ee';c.fillText(p.naam,x,y)}
+  c.save();c.translate(S.x*k,S.y*k);c.rotate(S.a);V('#08080a',15,0,-11,10,-6,0,-11,-10);V('#ffb81f',12,0,-8,7,-4,0,-8,-7);c.restore()}});c=oud}
+
+let hudT=0;
+function hud(){
+ $('riel').textContent=nl(S.riel);$('snel').textContent=`${Math.round(S.v*2.9)} km/u`;[...$('deuken').children].forEach((e,i)=>e.className=i<S.nog?'':'weg');$('deuken').setAttribute('aria-label',`Nog ${S.nog} van 3 levens`);
+ const d=S.doel,m=Math.round(S.route.len/5)*5;$('ritkop').textContent=d.soort=='op'?`Haal op: ${d.wie.n}`:`Naar: ${d.naam}`;$('ritsub').textContent=`${m} m${d.soort=='af'?` · fooi ${Math.round(fooi()*100)}%`:' · volg de oranje pijlen'}`;
+ if(S.beeld!=d){S.beeld=d;const e=$('ritbeeld'),z=Math.min(2,devicePixelRatio||1),oud=c;e.width=66*z;e.height=54*z;c=e.getContext('2d');c.scale(z,z);if(d.soort=='af')landmarkIn(d.t,1,1,64,51);else{c.translate(30,52);c.scale(25,25);mens(d.wie.c,d.wie.h,.2,1)}c=oud}const b=$('balk');b.hidden=!S.klant;b.firstChild.style.width=klem(S.grip,0,100)+'%';b.firstChild.style.background=S.grip>55?'#8bd63a':S.grip>28?'#ffb81f':'#ff3a12';
+ const n=S.net.S[S.q.i].naam;if(n!=S.straat){S.nw=S.nw==n?(S.straat=n,$('straat').textContent=n,null):n}mini()
+}
+function lus(n){
+ requestAnimationFrame(lus);if(stand=='menu')return;const dt=Math.min(.045,(n-vorig)/1000||.016);vorig=n;
+ if(stand=='rijdt'){stap(dt);teken();if((hudT-=dt)<0){hudT=.09;hud()}}
+ motorStand(S?S.v:0,stand=='rijdt')
+}
+function toonScherm(kop,geld,tekst,record,door){$('s-kh').textContent=S.stad.kh;$('s-kop').textContent=kop;$('s-geld').textContent=geld;$('s-tekst').textContent=tekst;$('s-record').textContent=record;$('s-door').textContent=door;$('scherm').hidden=false;$('s-door').focus({preventScroll:true})}
+function einde(){
+ stand='klaar';loslaten();teken();hud();GEL.einde();const oud=+haal('record2-'+S.stad.id)||0,nw=S.riel>oud;if(nw)bewaar('record2-'+S.stad.id,S.riel);
+ const oordeel=S.gebracht==0?'Niemand is aangekomen. Ook jij niet.':S.kwijt>S.gebracht?'Je raakt meer klanten kwijt dan je wegbrengt. Bijzonder verdienmodel.':S.gebracht<4?'Een begin. De familie eet vanavond rijst.':S.gebracht<9?'Je naam gaat rond op de markt. Meestal positief.':'Legende. Er komt een standbeeld, met deuk.';
+ setTimeout(()=>{if(stand=='klaar')toonScherm('Total loss',`${nl(S.riel)} riel`,`Ongeveer ${(S.riel/4000).toLocaleString('nl-NL',{style:'currency',currency:'USD'})}. ${S.gebracht} ${S.gebracht==1?'klant':'klanten'} weggebracht, ${S.kwijt} verloren. ${oordeel}`,nw?'Nieuw record in deze stad!':`Record: ${nl(oud)} riel`,'Nog een keer')},900)
+}
+function start(stad){startGeluid();if(S&&S.stad!=stad)lcache.clear();$('menu').hidden=true;$('spel').hidden=false;$('scherm').hidden=$('atlas').hidden=true;scrollTo(0,0);maat();loslaten();$('straat').textContent='';nieuw(stad);stand='rijdt';vorig=performance.now();roep(stad.naam,1500);hud()}
+function pauzeer(){if(stand!='rijdt')return;stand='pauze';loslaten();toonScherm('Pauze',`${nl(S.riel)} riel`,'De motor loopt nog. De klant ook, als je te lang wacht.','','Verder rijden')}
+function verder(){stand='rijdt';$('scherm').hidden=$('atlas').hidden=true;vorig=performance.now()}
+function menu(){stand='menu';$('spel').hidden=true;$('menu').hidden=false;motorStand(0,false);kaarten()}
+$('s-door').onclick=()=>stand=='pauze'?verder():start(S.stad);$('s-menu').onclick=menu;$('pauze').onclick=pauzeer;
+$('mini').onclick=()=>{if(stand!='rijdt')return;stand='pauze';loslaten();$('a-kop').textContent=S.stad.naam;$('atlas').hidden=false;groteKaart()};$('a-dicht').onclick=verder;
+$('geluid').onclick=()=>{stil=!stil;bewaar('stil',stil?1:0);if(stil)GEL.toetUit();else startGeluid();knopGeluid()};knopGeluid();
+
+/* ---------- bediening ---------- */
+let vinger=null,vx0=0;function loslaten(){vinger=null;links=rechts=duim=0;remt=false;GEL.toetUit();for(const i of['rem','toet','k-links','k-rechts'])$(i).classList.remove('in');$('stuur').hidden=true}
+doek.addEventListener('pointerdown',e=>{if(vinger!==null||stand!='rijdt')return;vinger=e.pointerId;vx0=e.clientX;const r=doek.getBoundingClientRect(),q=$('stuur');q.style.left=e.clientX-r.left+'px';q.style.top=e.clientY+'px';q.firstChild.style.transform='';q.hidden=false;try{doek.setPointerCapture(e.pointerId)}catch{}});
+doek.addEventListener('pointermove',e=>{if(e.pointerId!==vinger||stand!='rijdt')return;const d=klem((e.clientX-vx0)/62,-1,1);duim=Math.sign(d)*Math.max(0,Math.abs(d)-.08)/.92;$('stuur').firstChild.style.transform=`translateX(${d*42}px)`});
+for(const n of['pointerup','pointercancel'])doek.addEventListener(n,e=>{if(e.pointerId===vinger){vinger=null;duim=0;$('stuur').hidden=true}});
+const druk=(id,aan,uit)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('in');aan()});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>{b.classList.remove('in');uit?.()})};
+druk('rem',()=>remt=true,()=>remt=false);druk('toet',()=>{if(stand!='rijdt')return;GEL.toet();toeter()},()=>GEL.toetUit());druk('k-links',()=>links=1,()=>links=0);druk('k-rechts',()=>rechts=1,()=>rechts=0);
+$('spel').addEventListener('contextmenu',e=>e.preventDefault());$('spel').addEventListener('touchmove',e=>{if(!e.target.closest('#scherm'))e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{if(stand!='rijdt')return;const k=e.key.toLowerCase();if(k=='arrowleft'||k=='a')links=1;else if(k=='arrowright'||k=='d')rechts=1;else if(k=='arrowdown'||k=='s')remt=true;else if(k==' '){if(!e.repeat){GEL.toet();toeter()}}else if(k=='escape'||k=='p')pauzeer();else return;e.preventDefault()});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==' ')GEL.toetUit();if(k=='arrowleft'||k=='a')links=0;if(k=='arrowright'||k=='d')rechts=0;if(k=='arrowdown'||k=='s')remt=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauzeer()});addEventListener('blur',loslaten);
+addEventListener('resize',()=>{if(stand=='menu')plaatjes();else{maat();teken();if(!$('atlas').hidden)groteKaart()}});
+
+/* ---------- menu ---------- */
+const POSTER={'phnom-penh':['onafh',5.2,-.5],battambang:['dambong',8.2,-.5],'siem-reap':['angkor',2.05,-3],kampot:['doerian',4.7,-.5],sihanoukville:['leeuwen',6,-.5]};
+function op(el,fn){const r=el.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;el.width=r.width*d;el.height=r.height*d;c=el.getContext('2d');c.scale(d,d);fn(r.width,r.height)}
+function plaatjes(){
+ STEDEN.forEach((s,i)=>op($('k'+i),(w,h)=>{const m=stadsmaat(s),k=Math.max(w*.8/m.w,h/m.h)*.98,gr=c.createLinearGradient(0,0,w,h);gr.addColorStop(0,'#0d0c0e');gr.addColorStop(1,'#2a0a05');c.fillStyle=gr;c.fillRect(0,0,w,h);c.globalAlpha=.85;plattegrond(s,w,h,m.x+w*.03/k,m.y,k,{grond:'#0d0c0e'});c.globalAlpha=1;
+  let g=c.createLinearGradient(0,h*.35,0,h);g.addColorStop(0,'#08080a00');g.addColorStop(.8,'#08080af2');c.fillStyle=g;c.fillRect(0,0,w,h);g=c.createRadialGradient(w*.8,h*.7,0,w*.8,h*.7,h*.85);g.addColorStop(0,'#08080ae0');g.addColorStop(1,'#08080a00');c.fillStyle=g;c.fillRect(0,0,w,h);
+  const[p,q,y]=POSTER[s.id];c.save();c.translate(w-Math.min(92,w*.23),h-26+y);c.scale(q*h/150,q*h/150);{const v=lplaat(p),b=Math.min(w*.4,150),H=h-22;c.restore();c.save();landmarkIn(p,w-b-10,12,b,H-6)}c.restore()}))
+}
+function kaarten(){$('kaarten').innerHTML=STEDEN.map((s,i)=>{const r=+haal('record2-'+s.id)||0;return`<button class="kaart" data-i="${i}"><canvas id="k${i}" aria-hidden="true"></canvas><span class="tx"><span class="kh" lang="km">${s.kh}</span><span class="n">${s.naam}</span><span class="w">${s.weetje}</span></span>${r?`<span class="r">${nl(r)} riel</span>`:''}</button>`}).join('');plaatjes()}
+$('kaarten').addEventListener('click',e=>{const k=e.target.closest('.kaart');if(k)start(STEDEN[+k.dataset.i])});
+kaarten();document.fonts?.ready.then(()=>{if(stand=='menu')plaatjes()});requestAnimationFrame(lus);
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
