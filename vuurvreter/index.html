@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vuurvreter</title>
+<meta name="description" content="Snijd de touwen door en voer het hongerige kooltje. 3D-puzzelspel met vuur en oneindig veel levels. Nederlands, English, Français, ខ្មែរ.">
+<meta name="theme-color" content="#08080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vuurvreter">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>@font-face{font-family:Montserrat;font-weight:100 900;font-display:swap;src:url(montserrat.woff2) format("woff2")}@font-face{font-family:"Noto Sans Khmer";font-weight:100 900;font-display:swap;src:url(notokhmer.woff2) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}</style>
+<style>
+:root{color-scheme:dark;--ink:#f4f1ee;--vlak:#1f1f23;--rood:#ff6a00;--geel:#ffb81f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#08080a;color:var(--ink);font:16px/1.5 Montserrat,"Noto Sans Khmer",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;text-transform:uppercase;line-height:1.1}html[lang=km] h2{line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;min-height:44px;-webkit-tap-highlight-color:transparent}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--geel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#spel{position:fixed;inset:0;background:#08080a}
+#rand{position:absolute;bottom:0;height:env(safe-area-inset-bottom,0px);width:0}
+#doek,#veeg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}#veeg{pointer-events:none}
+#spel::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(95% 75% at 50% 52%,#0000 55%,#000000b8 100%),linear-gradient(#000000a8,#0000 17%)}
+.top{position:absolute;z-index:1;inset:calc(12px + env(safe-area-inset-top,0px)) 14px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;text-shadow:0 1px 6px #000}
+.top button{pointer-events:auto}.titel h1{font-size:23px}.titel p{font-weight:600;color:var(--geel)}
+.rij{display:flex;gap:8px}.ik{width:46px;height:46px;border-radius:8px;background:#08080ac9;display:grid;place-items:center}.ik svg{width:24px;height:24px}
+#stand{position:absolute;z-index:1;left:14px;right:14px;top:calc(68px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;gap:16px;pointer-events:none;height:30px}
+#vonken{display:flex;gap:5px}#vonken svg{width:22px;height:28px;stroke:none;fill:#57494a}#vonken .ja{fill:var(--geel);filter:drop-shadow(0 0 6px #ff6a00)}
+#gaar{flex:1;max-width:190px;height:16px;border-radius:8px;border:2px solid #f3ece6;background:linear-gradient(90deg,#ffb74a 0,#f0912a 22%,#b9641a 24%,#8a3f0e 66%,#2a1208 70%,#0b0605 100%);position:relative}#gaar::before{content:'';position:absolute;left:23.300%;width:43.400%;top:-5px;bottom:-5px;border:2px solid var(--geel);border-radius:5px}#gaar i{position:absolute;top:-8px;width:6px;height:28px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 5px #000}
+#tekst{position:absolute;z-index:1;left:20px;right:20px;top:calc(108px + env(safe-area-inset-top,0px));text-align:center;font-weight:800;font-size:18px;line-height:1.3;text-shadow:0 1px 8px #000,0 0 16px #000,0 0 4px #000;opacity:0;transition:opacity .2s;pointer-events:none}#tekst.aan{opacity:1}
+#voor{position:absolute;z-index:1;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#08080ad9;border:2px solid var(--rood);border-radius:10px;font-weight:800;padding:0 18px;min-height:48px;display:flex;align-items:center;gap:9px;white-space:nowrap}#voor svg{width:22px;height:22px;color:var(--geel)}#voor[aria-pressed=true]{background:var(--rood);color:#08080a}#voor[aria-pressed=true] svg{color:#08080a}
+.pan{position:absolute;z-index:2;inset:0;background:radial-gradient(90% 50% at 100% 0,#a81d06e8 0,#0000 80%),radial-gradient(90% 45% at 0 100%,#c24a00e8 0,#0000 80%),#08080ae0;display:grid;align-content:safe center;overflow:auto;touch-action:pan-y;padding:28px 20px}
+.pan>div{width:100%;max-width:460px;margin:auto}.pan h2{font-size:36px}.pan h3{font-size:18px;font-weight:800;margin:24px 0 10px}.pan p{margin-top:10px}
+#p-eind{background:linear-gradient(#0000 30%,#08080af2 62%);align-content:end}
+.k{background:var(--rood);color:#08080a;font-weight:800;border-radius:8px;min-height:56px;padding:10px 20px;width:100%;font-size:18px;margin-top:12px}.k.o{background:var(--vlak);color:var(--ink);font-weight:600}
+#sterren{display:flex;gap:10px;margin-top:14px}#sterren svg{width:46px;height:58px;stroke:none;fill:#4a4447}#sterren .ja{fill:var(--geel)}
+#e-gaar{font-weight:800;color:var(--geel)}
+#taalkeus{display:grid;grid-template-columns:1fr 1fr;gap:10px}#taalkeus button,.schakel{min-height:56px;background:var(--vlak);border-radius:8px;font-weight:600;font-size:17px}#taalkeus [aria-pressed=true]{background:var(--rood);color:#08080a;font-weight:800}
+.schakel{width:100%;display:flex;justify-content:space-between;align-items:center;padding:0 16px}.schakel b{color:var(--geel)}
+.blad{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-weight:800}.blad button{width:56px;height:52px;border-radius:8px;background:var(--vlak);display:grid;place-items:center}.blad button:disabled{opacity:.35}.blad svg{width:24px;height:24px}
+#raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:9px;margin:14px 0}
+#raster button{aspect-ratio:1;border-radius:8px;background:var(--vlak);font-weight:800;font-size:18px;line-height:1.1;padding:0}#raster small{display:block;color:var(--geel);font-size:12px;letter-spacing:1px;height:15px}#raster .goud{box-shadow:inset 0 0 0 2px var(--geel)}#raster .nu{background:var(--rood);color:#08080a}#raster .nu small{color:#08080a}#ganaar{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:14px}#ganaar input{font:inherit;font-weight:800;font-size:18px;color:var(--ink);background:var(--vlak);border:2px solid #5a4d4a;border-radius:8px;min-height:52px;padding:0 14px;width:100%;user-select:text;-webkit-user-select:text}#ganaar button{background:var(--geel);color:#08080a;font-weight:800;border-radius:8px;padding:0 22px}
+ul{margin:8px 0 0;padding-left:20px}li{margin:7px 0}li::marker{color:var(--rood)}
+#laden{position:absolute;z-index:3;inset:0;background:#08080a;display:grid;place-content:center;gap:16px;justify-items:center;text-align:center;font-weight:800}#laden img{width:132px;height:132px;border-radius:30px}#laden div{width:190px;height:10px;border-radius:5px;background:#2b2627;overflow:hidden}#laden i{display:block;height:100%;width:4%;background:linear-gradient(90deg,#ff3a00,#ffb81f);border-radius:5px}
+</style>
+</head>
+<body>
+<main id="spel">
+<i id="rand"></i>
+<canvas id="doek" aria-label="Vuurvreter"></canvas><canvas id="veeg"></canvas>
+<header class="top"><div class="titel"><h1>Vuurvreter</h1><p id="niveau"></p></div>
+<div class="rij"><button class="ik" id="b-opnieuw"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 14a8 8 0 1 0 1.2-7.2L4 10"/></svg></button><button class="ik" id="b-levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button><button class="ik" id="b-instel"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button></div></header>
+<div id="stand"><div id="vonken" role="img"></div><div id="gaar" role="img" hidden><i></i></div></div>
+<div id="tekst" role="status"></div>
+<button id="voor" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg><span data-t="voor"></span></button>
+<section class="pan" id="p-eind" hidden><div><h2 id="e-kop"></h2><div id="sterren"></div><p id="e-gaar"></p><p id="e-tekst"></p><button class="k" id="e-door" data-t="volgende"></button><button class="k o" id="e-weer" data-t="weer"></button></div></section>
+<section class="pan" id="p-levels" hidden><div><h2 data-t="levels"></h2><p id="l-som"></p><form id="ganaar"><input id="l-nr" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off"><button id="l-ga" data-t="ga"></button></form><div class="blad"><button id="l-min"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="l-blad"></span><button id="l-plus"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="raster"></div><button class="k" data-dicht data-t="terug"></button></div></section>
+<section class="pan" id="p-instel" hidden><div><h2 data-t="instel"></h2><h3 data-t="taal"></h3><div id="taalkeus"></div><h3 data-t="geluid"></h3><button class="schakel" id="b-geluid"><span data-t="geluid"></span><b id="g-stand"></b></button><h3 data-t="hoe"></h3><ul><li data-t="u1"></li><li data-t="u2"></li><li data-t="u3"></li><li data-t="u4"></li></ul><button class="k" data-dicht data-t="terug"></button></div></section>
+<div id="laden"><img src="icon-192.png" alt=""><span data-t="stoken"></span><div><i id="l-balk"></i></div></div>
+</main>
+<script src="three.min.js"></script>
+<script src="kern.js"></script>
+<script src="wereld.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),{Sim,DT,NIEUW,LONT,waterAan,goud}=Kern;
+const bewaar=(k,v)=>{try{localStorage.setItem('vuurvreter-'+k,v)}catch{}},haal=k=>{try{return localStorage.getItem('vuurvreter-'+k)}catch{return null}};
+const rustig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- taal ---------- */
+const TALEN={nl:'Nederlands',en:'English',fr:'Français',km:'ខ្មែរ'};
+const WD={level:['Level {0}','Level {0}','Niveau {0}','កម្រិត {0}'],stoken:['Het vuur wordt opgestookt','Stoking the fire','On attise le feu','កំពុងបង្កាត់ភ្លើង'],voor:['Doe het voor','Show me','Montre-moi','បង្ហាញខ្ញុំ'],
+levels:['Levels','Levels','Niveaux','កម្រិត'],som:['{0} vonken verzameld. Er komen altijd nieuwe levels bij.','{0} sparks collected. New levels never run out.','{0} étincelles. Les niveaux ne s’arrêtent jamais.','ប្រមូលបាន {0} ផ្កាភ្លើង។ កម្រិតមិនចេះចប់។'],ga:['Speel','Play','Jouer','លេង'],nr:['Typ een levelnummer','Type a level number','Numéro de niveau','វាយលេខកម្រិត'],terug:['Terug','Back','Retour','ត្រឡប់'],instel:['Instellingen','Settings','Réglages','ការកំណត់'],taal:['Taal','Language','Langue','ភាសា'],geluid:['Geluid','Sound','Son','សំឡេង'],aan:['Aan','On','Activé','បើក'],uit:['Uit','Off','Coupé','បិទ'],hoe:['Zo speel je','How to play','Comment jouer','របៀបលេង'],
+u1:['Veeg door de touwen, zodat de snoepbal in de ring bij het kooltje valt.','Swipe through the ropes so the candy drops to the ember in the ring.','Coupez les cordes pour que le bonbon tombe dans l’anneau de la braise.','អូសកាត់ខ្សែ ឱ្យស្ករគ្រាប់ធ្លាក់ទៅធ្យូងក្នុងកង។'],
+u2:['Pak onderweg de drie vonken. Elk level is met drie vonken te halen.','Grab the three sparks on the way. Every level can be done with all three.','Attrapez les trois étincelles. Chaque niveau peut se faire avec les trois.','ចាប់ផ្កាភ្លើងបី។ គ្រប់កម្រិតអាចយកបានទាំងបី។'],
+u3:['Laat het snoep boven een kaars karamelliseren tot de meter in het goudbruine vak staat.','Caramelise the candy over a candle until the meter is in the golden box.','Caramélisez le bonbon sur une bougie jusqu’à la zone dorée.','ដុតស្ករលើទៀន រហូតដល់ម៉ែត្រក្នុងប្រអប់មាស។'],
+u4:['Zit je vast? Tik op “Doe het voor” en kijk hoe het kan.','Stuck? Tap “Show me” and watch a solution.','Bloqué ? Touchez « Montre-moi » pour voir une solution.','ជាប់? ចុច «បង្ហាញខ្ញុំ» ដើម្បីមើលចម្លើយ។'],
+b1:['Het kooltje heeft honger. Veeg het touw door!','The ember is hungry. Swipe through the rope!','La braise a faim. Coupez la corde !','ធ្យូងឃ្លានហើយ។ អូសកាត់ខ្សែ!'],b2:['Twee touwen: kies goed welke je eerst snijdt','Two ropes: choose which one to cut first','Deux cordes : laquelle couper d’abord ?','ខ្សែពីរ៖ ជ្រើសថាកាត់មួយណាមុន'],
+balg:['Tik op de blaasbalg om lucht te blazen','Tap the bellows to blow air','Touchez le soufflet pour souffler','ចុចស្នប់ខ្យល់ដើម្បីផ្លុំ'],ballon:['De lampion tilt het snoep op. Tik hem kapot om te laten vallen.','The lantern lifts the candy. Tap it to pop and drop.','La lanterne soulève le bonbon. Touchez-la pour le lâcher.','គោមលើកស្ករឡើង។ ចុចឱ្យបែកដើម្បីទម្លាក់។'],lont:['Het donkere touw is een lont: snijd erin en het brandt eerst nog even door','The dark rope is a fuse: cut it and it burns for a moment first','La corde sombre est une mèche : coupez-la, elle brûle un instant','ខ្សែខ្មៅជាខ្សែឆេះ៖ កាត់ហើយវាឆេះបន្តិចសិន'],
+kaars:['Hang het snoep boven de kaars tot het goudbruin is. Niet te lang!','Hold the candy over the candle until golden brown. Not too long!','Gardez le bonbon sur la bougie jusqu’au doré. Pas trop !','ដាក់ស្ករលើទៀនឱ្យពណ៌មាស។ កុំយូរពេក!'],rail:['Sleep de witte knop over de rail','Drag the white knob along the rail','Faites glisser le bouton blanc sur le rail','អូសប៊ូតុងសតាមរនុក'],trampoline:['Van gespannen leer stuitert het snoep terug','The candy bounces off stretched leather','Le bonbon rebondit sur le cuir tendu','ស្ករលោតលើស្បែក'],pijp:['Wat in de ene koperen pijp valt, schiet uit de andere','What falls in one copper pipe shoots out of the other','Ce qui entre dans un tuyau sort de l’autre','អ្វីចូលបំពង់មួយ ចេញពីបំពង់មួយទៀត'],water:['Water dooft het snoep. Wacht tot de kraan stopt.','Water ruins the candy. Wait until the tap stops.','L’eau gâche le bonbon. Attendez que le robinet s’arrête.','ទឹកធ្វើឱ្យស្ករខូច។ ចាំទឹកឈប់។'],
+weg:['Mis! Het kooltje heeft nog honger.','Missed! The ember is still hungry.','Raté ! La braise a encore faim.','ខុស! ធ្យូងនៅឃ្លាន។'],nat:['Sssss, nat!','Sssss, soaked!','Pschitt, trempé !','ស៊ីសស ទទឹក!'],vast:['Kom je er niet uit? Tik onderaan op “Doe het voor”.','Stuck? Tap “Show me” below.','Bloqué ? Touchez « Montre-moi » en bas.','ជាប់? ចុច «បង្ហាញខ្ញុំ» ខាងក្រោម។'],kijk:['Kijk goed, zo kan het','Watch closely','Regardez bien','មើលឱ្យច្បាស់'],jij:['Nu jij!','Your turn!','À vous !','វេនអ្នក!'],
+hap:['Hap!','Yum!','Miam !','ញាំ!'],perfect:['Vuurwerk!','On fire!','Tout feu !','អស្ចារ្យ!'],etekst:['{0} van de 3 vonken gepakt.','{0} of 3 sparks collected.','{0} étincelles sur 3.','បាន {0} ក្នុង ៣ ផ្កាភ្លើង។'],goud:['Goudbruin gekarameliseerd, precies goed','Golden caramel, just right','Caramel doré, parfait','ពណ៌មាស ល្អឥតខ្ចោះ'],bleek:['Nog te bleek: hij wil hem goudbruin','Still too pale: golden brown is best','Trop pâle : il le veut doré','ស្លេកពេក៖ ត្រូវពណ៌មាស'],zwart:['Aangebrand, maar hij eet alles','Burnt, but it eats anything','Brûlé, mais elle mange tout','ខ្លោច តែវានៅតែស៊ី'],volgende:['Volgende level','Next level','Niveau suivant','កម្រិតបន្ទាប់'],weer:['Nog een keer','Try again','Encore une fois','ម្ដងទៀត']};
+let taal=haal('taal')||'nl';if(!TALEN[taal])taal='nl';const TT=(k,...a)=>WD[k][Object.keys(TALEN).indexOf(taal)].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const vertaalVast=()=>{document.documentElement.lang=taal;for(const e of document.querySelectorAll('[data-t]'))e.textContent=TT(e.dataset.t)};vertaalVast();
+/* ---------- geluid ---------- */
+let ac,ruis,vuurG,stil=haal('geluid')==='uit';
+const geluidAan=()=>{if(ac||stil)return ac&&ac.resume();try{ac=new(window.AudioContext||webkitAudioContext)();ruis=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=ruis.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ /* knetterend vuur als achtergrond */
+ const kb=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),k=kb.getChannelData(0);let v=0;for(let i=0;i<k.length;i++){v=v*.985+(Math.random()*2-1)*.015;k[i]=v*1.6}for(let j=0;j<70;j++){let p=Math.random()*(k.length-900)|0,a=.12+Math.random()**3*.8;for(let i=0;i<700;i++)k[p+i]+=(Math.random()*2-1)*a*Math.exp(-i/(40+Math.random()*60))}
+ const s=ac.createBufferSource();s.buffer=kb;s.loop=true;vuurG=ac.createGain();vuurG.gain.value=.16;s.connect(vuurG).connect(ac.destination);s.start()}catch{ac=null}};
+const blaas=(a,b,d,v,q=1,type='bandpass',na=0)=>{if(!ac||stil)return;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime+na;s.buffer=ruis;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(ac.destination);s.start(t,Math.random());s.stop(t+d)};
+const toon=(a,b,d,v,na=0,type='sine')=>{if(!ac||stil)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+na;o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+/* ---------- levels ophalen ---------- */
+const voorraad=new Map(),wacht=new Map();let werker=null;try{werker=new Worker('maker.js');werker.onmessage=e=>klaarLv(e.data.n,e.data.lv);werker.onerror=()=>{werker=null;for(const n of wacht.keys())zelf(n)}}catch{werker=null}
+const klaarLv=(n,lv)=>{voorraad.set(n,lv);if(voorraad.size>12)for(const k of voorraad.keys()){if(Math.abs(k-n)>3){voorraad.delete(k);break}}const w=wacht.get(n);wacht.delete(n);w&&w.forEach(f=>f(lv))};
+const zelf=n=>setTimeout(()=>klaarLv(n,Kern.maakLevel(n)),30);
+const haalLv=n=>new Promise(f=>{if(voorraad.has(n))return f(voorraad.get(n));if(wacht.has(n))return wacht.get(n).push(f);wacht.set(n,[f]);werker?werker.postMessage(n):zelf(n)});
+/* ---------- toestand ---------- */
+const W=maakWereld($('doek'),rustig),vc=$('veeg'),c=vc.getContext('2d');let n=1,lv,sim,touwen=[],resten=[],dg={},demo=null,demoI=0,mis=0,vinger=null,sleep=-1,spoor=[],hoek=0,draai=0,na=0,naar='',bw=1,bh=1,t=0,bezig=false,uitleg=false,snijPlek=.5,ballonO=null;
+let punten=(haal('punten')||'').split('').map(Number);
+const gezien=new Set((haal('gezien')||'').split(','));let tekstT;const zeg=(s,ms=2800)=>{$('tekst').textContent=s;$('tekst').classList.add('aan');clearTimeout(tekstT);if(ms)tekstT=setTimeout(()=>$('tekst').classList.remove('aan'),ms)};
+const VS='<path d="M12 1l7 13-7 13-7-13z"/>';
+function stand(){$('niveau').textContent=TT('level',n);$('vonken').innerHTML=[0,1,2].map(i=>`<svg viewBox="4 0 16 28" class="${i<sim.sterren?'ja':''}">${VS}</svg>`).join('');$('vonken').ariaLabel=TT('etekst',sim.sterren)}
+async function start(m,doe=false){bezig=true;const vers=m!==n||!lv;n=m;if(vers){mis=0;if(!voorraad.has(n)){$('laden').hidden=false;$('laden').style.background='#08080ad0'}}const l=await haalLv(n);if(m!==n)return;lv=l;$('laden').hidden=true;bewaar('nu',n);haalLv(n+1);bouw();demo=doe?lv.oplossing:null;demoI=0;$('voor').ariaPressed=!!demo;
+ for(const p of['p-eind','p-levels','p-instel'])$(p).hidden=true;$('tekst').classList.remove('aan');uitleg=n===1&&!demo;const nw=!mis&&n>2&&Object.keys(NIEUW).find(k=>(lv[k]||lv.touw.some(q=>q[k]))&&!gezien.has(k));if(nw&&!demo){gezien.add(nw);bewaar('gezien',[...gezien].join(','))}if(demo)zeg(TT('kijk'),3000);else if(mis>2&&mis%3===0)zeg(TT('vast'),3500);else if(!mis){if(n<3)zeg(TT('b'+n),n===1?0:4000);else if(nw)zeg(TT(nw),5000)}bezig=false}
+let thema=-1;
+function bouw(){W.leeg();for(const q of[...touwen,...resten]){q.weg();q.as&&q.as.weg()}resten=[];const th=Math.floor((n-1)/10);if(th!==thema){thema=th;W.thema(th)}sim=new Sim(lv,meld);sleep=-1;hoek=draai=0;na=0;dg={balg:[],ballon:[],trampoline:[],water:[],vonk:[],knop:[]};
+ W.vreter.position.set(lv.doel[0],lv.doel[1],0);touwen=lv.touw.map((q,i)=>{if(q.rail)dg.knop[i]=W.rail(q.rail[0],q.rail[1],q.y);else W.beugel(q.x,q.y);const r=new W.Touw(q.lont).zet(q.x,q.y-(q.rail?.55:.13),lv.x,lv.y+.6,Math.max(.2,q.L-.7));r.i=i;return r});
+ (lv.balg||[]).forEach(b=>dg.balg.push(Object.assign(W.balg(b.x,b.y,b.d),{k:0})));(lv.ballon||[]).forEach(b=>dg.ballon.push(W.ballon(b.x,b.y-.55)));(lv.kaars||[]).forEach(k=>W.kaars(k.x,k.y));(lv.trampoline||[]).forEach(b=>dg.trampoline.push(Object.assign(W.trampoline(b),{k:0})));if(lv.pijp)dg.pijp=W.pijp(lv.pijp[0]);(lv.water||[]).forEach(w=>dg.water.push(W.water(w)));lv.vonken.forEach(v=>dg.vonk.push(W.vonk(...v)));
+ W.snoep.visible=true;W.snoep.scale.setScalar(1);W.snoep.position.set(lv.x,lv.y,0);W.gaar(0);$('gaar').hidden=!lv.kaars;stand()}
+function meld(w,i){
+ if(w==='snij'){const r=touwen.find(q=>q.i===i);touwen=touwen.filter(q=>q!==r);const as=lv.touw[i].lont;if(as){for(let k=0;k<14;k++)W.spat(...r.punt(k/13),'#ff7a20',2,1.4,{g:-3});r.weg();r.as&&r.as.weg();toon(520,240,.12,.2,0,'triangle');return}
+  const u=Math.max(.12,Math.min(.88,snijPlek));for(const z of[0,1]){const q=new W.Touw(false);q.L=r.L*(z?1-u:u);const K=[],m=r.k.length;for(let k=0;k<m;k++){const v=z?u+(1-u)*k/(m-1):u*k/(m-1),[x,y]=r.punt(v);K.push({x,y,ox:x-(z?.02:-.02),oy:y})}q.k=K;q.z=z;q.i=i;q.tl=0;resten.push(q)}const[x,y]=r.punt(u);W.spat(x,y,'#ffd9a0',10,3);r.weg();snijPlek=.5;blaas(3800,900,.10,.5,1,'highpass');toon(330,120,.13,.35,0,'triangle')}
+ if(w==='lont'){const r=touwen.find(q=>q.i===i);r.vuur=sim.t;r.as=new W.Touw(true);r.as.k=r.k;blaas(5200,2600,LONT,.32,.7,'highpass')}
+ if(w==='blaas'){const b=lv.balg[i];dg.balg[i].k=1;for(let k=0;k<16;k++)W.spat(b.x+b.d*.5,b.y,'#9fb4c8',1,1.300,{vx:b.d*(5+Math.random()*5),g:0,s:.55,r:.2});blaas(900,260,.34,.75,.7);toon(140,70,.18,.18)}
+ if(w==='vang'){ballonO=dg.ballon[i];toon(420,760,.22,.25);W.spat(sim.x,sim.y,'#ffb060',12,2.500,{g:0})}
+ if(w==='prik'){const o=ballonO;ballonO=null;if(o){o.visible=false;W.spat(o.position.x,o.position.y+.6,'#ff9a40',34,4.500,{g:-4})}blaas(2600,300,.14,.8,.8);toon(700,180,.12,.3,0,'square')}
+ if(w==='bons'){dg.trampoline[i].k=1;toon(150,320,.16,.5);toon(90,60,.2,.4);W.spat(sim.x,sim.y-.5,'#d8a060',8,2.500)}
+ if(w==='in'){toon(500,110,.3,.35);W.spat(sim.x,sim.y,'#ff9a50',14,3)}if(w==='uit'){toon(120,560,.22,.4);W.spat(sim.x,sim.y,'#ffb060',22,4)}
+ if(w==='vonk'){const o=dg.vonk[i];o.visible=false;W.spat(o.position.x,o.position.y,'#ffc040',22,4);const f=[659,784,988][sim.sterren-1]||988;toon(f,f,.3,.28,0,'triangle');toon(f*2,f*2,.2,.10,.04);stand()}
+ if(w==='klaar'){naar=i;if(i==='hap'){na=1.15;W.hap();W.spat(lv.doel[0],lv.doel[1]+.3,'#ff9a30',50,6);[0,.17,.34].forEach(q=>blaas(1500,500,.07,.6,1.400,'bandpass',q));toon(190,90,.3,.35,.5,'sawtooth')}else{na=1.25;if(i==='nat'){W.spat(sim.x,sim.y,'#a8c4d8',40,3,{g:5,s:1.500});blaas(6000,1800,.9,.6,.5,'highpass')}else toon(300,110,.45,.28,0,'triangle');W.schok=.12;if(!demo){mis++;zeg(TT(i),1300)}}}}
+function afloop(){if(demo){const was=naar;demo=null;start(n).then(()=>{if(was==='hap')zeg(TT('jij'),2000)});return}if(naar!=='hap'){start(n);return}
+ const s=sim.sterren,g=lv.kaars&&goud(sim.gaar),oud=punten[n-1]||0,nw=Math.max(oud&3,s)+((oud&4)||g?4:0);while(punten.length<n)punten.push(0);punten[n-1]=nw|8;bewaar('punten',punten.map(q=>Math.min(9,q&7)).join(''));punten[n-1]=nw;
+ [523,659,784,1047].slice(0,s+1).forEach((f,i)=>toon(f,f,.35,.22,i*.1,'triangle'));$('e-kop').textContent=TT(s===3?'perfect':'hap');$('e-tekst').textContent=TT('etekst',s);$('e-gaar').hidden=!lv.kaars;if(lv.kaars)$('e-gaar').textContent=TT(g?'goud':sim.gaar<.35?'bleek':'zwart');$('sterren').innerHTML=[1,2,3].map(i=>`<svg viewBox="4 0 16 28" class="${i<=s?'ja':''}">${VS}</svg>`).join('');$('p-eind').hidden=false;$('tekst').classList.remove('aan')}
+let blad=0;function levels(b){const P=50;blad=b===undefined?Math.floor((n-1)/P):Math.max(0,b);$('l-som').textContent=TT('som',punten.reduce((a,q)=>a+(q&3),0));$('l-blad').textContent=`${blad*P+1} t/m ${blad*P+P}`.replace('t/m',taal==='nl'?'t/m':'…');$('l-min').disabled=!blad;$('raster').innerHTML=Array.from({length:P},(_,i)=>{const m=blad*P+i+1,q=punten[m-1]||0;return`<button data-n="${m}" class="${m===n?'nu':''} ${q&4?'goud':''}">${m}<small>${'♦'.repeat(q&3)}</small></button>`}).join('');$('p-levels').hidden=false}
+const open=()=>!$('p-eind').hidden||!$('p-levels').hidden||!$('p-instel').hidden;
+/* ---------- bediening ---------- */
+const ds=(a,b,e,f)=>Math.hypot(a-e,b-f),kruis=(a,b,e,f)=>{const d=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]),x=d(a,b,e),y=d(a,b,f),z=d(e,f,a),w=d(e,f,b);return x*y<0&&z*w<0};
+const D=$('doek'),px=e=>{const r=D.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+D.addEventListener('pointerdown',e=>{geluidAan();if(bezig||open()||demo||vinger!==null||sim.op)return;const s=px(e),p=W.punt(...s);try{D.setPointerCapture(e.pointerId)}catch{}
+ if(sim.ballon>=0&&(ds(...p,sim.x,sim.y+1.200)<1.050||ds(...p,sim.x,sim.y+.4)<.7)){sim.doe({w:'prik'});return}
+ const b=(lv.balg||[]).findIndex(b=>ds(...p,b.x-b.d*.85,b.y)<1.300);if(b>=0){sim.doe({w:'blaas',i:b});return}
+ vinger=e.pointerId;sleep=lv.touw.findIndex((q,i)=>q.rail&&sim.touw[i].aan&&ds(...p,sim.touw[i].x,q.y)<.85);spoor=sleep<0?[{s,p,t}]:[]});
+D.addEventListener('pointermove',e=>{if(e.pointerId!==vinger){if(e.pointerType==='mouse')W.blik=e.clientX/bw*2-1;return}const s=px(e),p=W.punt(...s);if(sleep>=0){sim.doe({w:'schuif',i:sleep,x:p[0]});return}snij(p);spoor.push({s,p,t})});
+function snij(p){const v=spoor[spoor.length-1];if(!v||sim.op)return;for(const r of[...touwen]){const K=r.k;for(let i=0;i<K.length-1;i++)if(kruis(v.p,p,[K[i].x,K[i].y],[K[i+1].x,K[i+1].y])){snijPlek=(i+.5)/(K.length-1);if(sim.doe({w:'snij',i:r.i})&&uitleg){uitleg=false;$('tekst').classList.remove('aan')}break}}}
+const los=e=>{if(e.pointerId===vinger){vinger=null;sleep=-1}};D.addEventListener('pointerup',los);D.addEventListener('pointercancel',los);
+$('b-opnieuw').onclick=()=>start(n);$('b-levels').onclick=()=>levels();$('b-instel').onclick=()=>$('p-instel').hidden=false;$('voor').onclick=()=>{geluidAan();start(n,!demo)};
+$('e-door').onclick=()=>start(n+1);$('e-weer').onclick=()=>start(n);$('l-min').onclick=()=>levels(blad-1);$('l-plus').onclick=()=>levels(blad+1);$('ganaar').onsubmit=e=>{e.preventDefault();const m=Math.floor(+$('l-nr').value);if(m>0){$('l-nr').blur();$('l-nr').value='';start(m)}else $('l-nr').focus()};$('raster').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.n)};
+$('taalkeus').onclick=e=>{const b=e.target.closest('button');if(b){taal=b.dataset.taal;bewaar('taal',taal);vertaal()}};
+$('b-geluid').onclick=()=>{stil=!stil;bewaar('geluid',stil?'uit':'aan');geluidAan();if(vuurG)vuurG.gain.value=stil?0:.16;if(!stil)toon(660,660,.2,.2);vertaal()};
+for(const b of document.querySelectorAll('[data-dicht]'))b.onclick=()=>{b.closest('.pan').hidden=true;if(sim.op==='hap'&&na<=0)$('p-eind').hidden=false};
+addEventListener('keydown',e=>{if(e.key==='r'&&!open())start(n)});
+function vertaal(){vertaalVast();$('g-stand').textContent=TT(stil?'uit':'aan');$('b-opnieuw').ariaLabel=TT('weer');$('b-levels').ariaLabel=TT('levels');$('b-instel').ariaLabel=TT('instel');$('l-nr').placeholder=$('l-nr').ariaLabel=TT('nr');$('taalkeus').innerHTML=Object.entries(TALEN).map(([k,v])=>`<button data-taal="${k}" aria-pressed="${k===taal}">${v}</button>`).join('');if(sim)stand()}
+/* ---------- lus ---------- */
+function maat(){const r=$('spel').getBoundingClientRect();bw=r.width;bh=r.height;const d=Math.min(2,devicePixelRatio||1);vc.width=bw*d;vc.height=bh*d;c.setTransform(d,0,0,d,0,0);W.maat(bw,bh,64,58+$('rand').offsetHeight)}
+function doeVoor(a){if(a.w==='snij'){const r=touwen.find(q=>q.i===a.i);if(r){const[x,y]=r.punt(.5),q=W.scherm(x,y);spoor=[-1,1].map(z=>({s:[q[0]+z*46,q[1]-z*24],p:[0,0],t}))}}else{const o=a.w==='blaas'?[lv.balg[a.i].x-lv.balg[a.i].d*.85,lv.balg[a.i].y]:a.w==='prik'?[sim.x,sim.y+1.200]:[sim.touw[a.i].x,lv.touw[a.i].y];tik={s:W.scherm(...o),t}}sim.doe(a)}
+let tik=null,rest=0,vorig=0,som=0,tel=0;
+function stap(){if(demo)while(demoI<demo.length&&demo[demoI].t<=sim.t)doeVoor(demo[demoI++]);const vx=sim.x;sim.stap();const x=sim.x,y=sim.y;
+ /* houding van het snoep */
+ let ux=0,uy=0,vast=0;for(const r of sim.touw)if(r.aan){const dx=r.x-x,dy=r.y-y,d=Math.hypot(dx,dy)||1;if(d>r.L*.96){ux+=dx/d;uy+=dy/d;vast=1}}
+ if(sim.ballon>=0&&!vast){ux=-sim.vx*.12;uy=1;vast=1}if(vast){const doel=Math.atan2(-ux,uy);let d=doel-hoek;d-=Math.round(d/(2*Math.PI))*2*Math.PI;const oud=hoek;hoek+=d*.16;draai=(hoek-oud)*.6-(x-vx)*.05}else hoek+=Math.max(-.12,Math.min(.12,draai));
+ const kx=x-Math.sin(hoek)*.62,ky=y+Math.cos(hoek)*.62;if(sim.t%2===0){for(const r of touwen){const q=sim.touw[r.i],ay=q.y-(q.q.rail?.55:.13);r.L=Math.max(q.L-.7,ds(q.x,ay,kx,ky)*1.002);r.stap(q.x,ay,kx,ky)}
+ for(const r of resten){r.tl+=1/60;const q=sim.touw[r.i];r.z?r.stap(null,null,kx,ky):r.stap(q.x,q.y-(q.q.rail?.55:.13),null,null);if(r.tl>1.300)r.leven=Math.max(0,1-(r.tl-1.300)*2.500)}resten=resten.filter(r=>r.leven>0||(r.weg(),false))}}
+function lus(nu){const ruw=nu-vorig,dt=Math.min(.05,ruw/1000||0);vorig=nu;t+=dt;if(ruw<200){som+=ruw;if(++tel===120){if(som/tel>25)W.lichter();som=tel=0}}if(sim&&!bezig){const o=open();if(!sim.op&&!(o&&$('p-eind').hidden)){rest+=dt;let i=0;while(rest>=DT&&i++<8&&!sim.op){stap();rest-=DT}if(i>7)rest=0}
+ const S=W.snoep;if(sim.op==='hap'){S.position.lerp({x:lv.doel[0],y:lv.doel[1]-.1,z:.55},Math.min(1,dt*13));S.scale.multiplyScalar(Math.max(0,1-dt*7));if(S.scale.x<.08)S.visible=false}else{S.position.set(sim.x,sim.y,0);S.rotation.z=hoek;S.visible=!sim.pijp;if(sim.op==='nat')S.scale.multiplyScalar(1-dt*1.500)}
+ W.gaar(sim.gaar);if(lv.kaars)$('gaar').firstElementChild.style.left=Math.min(100,sim.gaar/1.500*100)+'%';if(sim.gaar>1&&!sim.op&&Math.random()<dt*12)W.spat(sim.x,sim.y+.3,'#6a5a52',1,.6,{g:4,s:1.300});if(lv.kaars&&!sim.op)for(const k of lv.kaars)if(ds(sim.x,sim.y,k.x,k.y+.75)<Kern.HOEK+.5&&Math.random()<dt*16)W.spat(sim.x,sim.y,'#ffb050',1,1.500,{g:3,s:.7});
+ for(const r of touwen){const q=sim.touw[r.i];if(r.vuur){const u=Math.min(1,(sim.t-r.vuur)*DT/LONT);r.teken(Math.min(.97,u),1);r.as.teken(0,Math.max(.02,u),.04);const[x,y]=r.punt(u);if(Math.random()<dt*70)W.spat(x,y,'#ffd070',2,2.600,{g:-5,s:.8})}else r.teken()}for(const r of resten)r.teken();
+ dg.knop.forEach((k,i)=>{k.position.x=sim.touw[i].x;k.rotation.z=-sim.touw[i].x*2.200*0});dg.balg.forEach(b=>{b.k=Math.max(0,b.k-dt*2.800);b.zet(Math.sin(Math.min(1,(1-b.k)*3)*Math.PI/2)*b.k)});dg.trampoline.forEach(b=>{b.k=Math.max(0,b.k-dt*2);b.q.position.y=-Math.sin(b.k*20)*.16*b.k});
+ dg.ballon.forEach((o,i)=>{if(o===ballonO){const h=hoek*.5;o.position.x+=(sim.x-Math.sin(h)*.75-o.position.x)*Math.min(1,dt*20);o.position.y+=(sim.y+.92-o.position.y)*Math.min(1,dt*20);o.rotation.z=h}else{o.position.y=lv.ballon[i].y-.55+Math.sin(t*1.700+i)*.08;o.rotation.z=Math.sin(t+i)*.04}});
+ dg.water.forEach((g,i)=>{const w=lv.water[i],a=waterAan(w,sim.t),d=g.m.uniforms.a;d.value+=((a?1:0)-d.value)*Math.min(1,dt*16);g.s.scale.x=g.s.scale.z=.25+.75*d.value;g.s.visible=d.value>.03;g.q.material.opacity=.4*d.value;if(a&&Math.random()<dt*40)W.spat(w.x,-1.500,'#8fc0e0',2,1.600,{vy:2.500,g:-9,s:.6,r:.5});else if(!a&&(sim.t*DT+w.fase)%w.duur>w.duur-.35&&Math.random()<dt*30)W.spat(w.x,w.y-.2,'#8fc0e0',1,.3,{g:-14,s:.7})});
+ dg.vonk.forEach((g,i)=>{g.m.rotation.y=t*2+i;g.scale.setScalar(1.25+Math.sin(t*4+i*2)*.09)});
+ const d=ds(sim.x,sim.y,lv.doel[0],lv.doel[1]);W.teken(t,dt,{x:sim.x,y:sim.y,open:sim.op?0:Math.max(0,Math.min(1,(4-d)/2.200)),sip:sim.op&&sim.op!=='hap',blij:sim.op==='hap'});
+ if(sim.op&&na>0&&(na-=dt)<=0)afloop()}
+ veegbeeld();requestAnimationFrame(lus)}
+function veegbeeld(){c.clearRect(0,0,bw,bh);spoor=spoor.filter(q=>t-q.t<.17);if(spoor.length>1){c.lineCap=c.lineJoin='round';for(const[b,k]of[[15,'#ff6a0055'],[7,'#ffb54acc'],[2.800,'#fff']])for(let i=1;i<spoor.length;i++){c.strokeStyle=k;c.lineWidth=b*(1-(t-spoor[i].t)/.17)*(.35+.65*i/spoor.length)+.4;c.beginPath();c.moveTo(...spoor[i-1].s);c.lineTo(...spoor[i].s);c.stroke()}}
+ if(tik){const u=(t-tik.t)/.45;if(u>1)tik=null;else{c.strokeStyle=`rgba(255,255,255,${1-u})`;c.lineWidth=4;c.beginPath();c.arc(...tik.s,14+u*34,0,7);c.stroke()}}
+ if(uitleg&&sim&&!sim.op&&touwen[0]){const q=W.scherm(...touwen[0].punt(.5)),u=rustig?1:Math.min(1,(t%1.700)/.8),x=q[0]-62,y=q[1]+26;c.strokeStyle='#ffffffd0';c.lineWidth=4;c.setLineDash([9,9]);c.beginPath();c.moveTo(x,y);c.lineTo(x+124,y-52);c.stroke();c.setLineDash([]);c.fillStyle='#fff';c.shadowColor='#ff6a00';c.shadowBlur=18;c.beginPath();c.arc(x+124*u,y-52*u,11,0,7);c.fill();c.shadowBlur=0}}
+new ResizeObserver(maat).observe($('spel'));maat();vertaal();
+const h=window.claude?.hot;h?.snapshot?.(()=>({n}));
+const beginnen=d=>{W.klaar(q=>$('l-balk').style.width=4+q*96+'%').then(()=>{n=0;return start(Math.max(1,d?.n||+haal('nu')||1))}).then(()=>requestAnimationFrame(lus))};
+h?.ready?h.ready(beginnen):beginnen(h?.data);
+window.VV={start,W,get sim(){return sim},get lv(){return lv},get touwen(){return touwen}};
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
