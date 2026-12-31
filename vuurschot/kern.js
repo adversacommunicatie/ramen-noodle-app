@@ -119,6 +119,7 @@ class Spel{
  boem(p,R){this.meld('boem',p,R);for(const q of this.m.doelen){if(!q.leeft||q.s==='plaat'||q.s==='kabel'||q.s==='baas')continue;const d=afst(q.p,p);if(d<R&&d>.01)this.straks.push({t:this.t+.12+d*.045,f:()=>this.weg(q,'boem')})}}
  treft(d,naam,b,punt){if(d.s==='obj'){b.af=afst(punt,OOG);if(!d.verboden)this.verst=Math.max(this.verst,b.af);return this.obj(d,naam,b,punt)}d.hitT=this.t;b.af=afst(punt,OOG);this.verst=Math.max(this.verst,d.leeft&&!d.verboden?b.af:0);if(d.s==='plaat'){return}
   if(d.pantser){this.meld('ketst',punt);return}if(d.s==='baas'){if(naam==='kern'&&this.kernOpen(d)){d.hp--;this.meld('kernraak',punt,d);if(d.hp<1){this.weg(d,'kogel');this.boem([d.p[0],5,d.p[2]],8)}}else this.meld('ketst',punt);return}
+  if(d.s==='robot'&&naam==='lijf'){const v=nrm(b.v);for(const s of bollen(d))if(s[4]==='kern'){const e=min(s,punt),k=e[0]*v[0]+e[1]*v[1]+e[2]*v[2];if(k>0&&Math.hypot(e[0]-v[0]*k,e[1]-v[1]*k,e[2]-v[2]*k)<s[3])naam='kern'}}
   if(d.s==='robot'){d.hp-=naam==='kop'||naam==='kern'?3:1;if(d.hp<1)this.weg(d,naam);else{this.meld('schamp',punt,d);this.alarmeer(.8)}return}this.weg(d,'kogel')}
  obj(d,naam,b,punt){const m=this.m;if(d.dicht||d.schild&&d.schild.some(i=>m.doelen[i].leeft)){this.meld('ketst',punt);return}
   if(m.opRij&&d.nr!==(this.volgNr||1)){this.fout++;this.meld('fout',d);this.meld('ketst',punt);return}
