@@ -28,8 +28,10 @@ function raakDoos(D,a,b){let best=2,nr=-1;const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2
 const vrij=(D,a,b)=>raakDoos(D,a,[a[0]+(b[0]-a[0])*.997,a[1]+(b[1]-a[1])*.997,a[2]+(b[2]-a[2])*.997])[0]>1;
 const len=v=>Math.sqrt(v[0]*v[0]+v[1]*v[1]+v[2]*v[2]),min=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nrm=v=>{const l=len(v)||1;return[v[0]/l,v[1]/l,v[2]/l]},afst=(a,b)=>len(min(a,b));
 /* ---------- opdrachten ---------- */
-const VAST=['lampion','gek','drone','robot','vuurwerk','ketting','camera','kabel','kaats','baas'],GEK=['clown','pop','eend','kabouter','flamingo','disco'];
-function soortVan(n){if(n<=10)return VAST[n-1];if(n%10===0)return'baas';const r=rng(n*331+7);const rij=['robot','drone','lampion','robot','kabel','camera','ketting','bescherm','kaats','vuurwerk','gek','gek'];return rij[(n*7+(r()*3|0))%12]}
+const GEK=['clown','pop','eend','kabouter','flamingo','disco'];
+/* na de vaste rij komt elk blok alles een keer langs in een nieuwe volgorde, met een baas op elk tiental */
+const RIJ=['lampion','gek','drone','klap','ballon','robot','schijf','ketting','pinata','baas','eendjes','camera','volgorde','vuurwerk','ufo','kabel','fles','valse','gong','baas','parachute','brand','kaats','vlieger','konvooi','dubbel','tijdbom','kooi','schotel','baas','stil','lantaarn','bescherm'],ALLE=RIJ.filter((q,i)=>RIJ.indexOf(q)===i);
+function soortVan(n){if(n<=RIJ.length)return RIJ[n-1];if(n%10===0)return'baas';const P=ALLE.filter(q=>q!=='baas'),k=n-RIJ.length-1-(Math.floor(n/10)-Math.floor(RIJ.length/10)),b=Math.floor(k/P.length),r=rng(b*331+7);for(let i=P.length-1;i>0;i--){const q=Math.floor(r()*(i+1));[P[i],P[q]]=[P[q],P[i]]}return P[k%P.length]}
 const stadVan=n=>Math.floor((n-1)/2);
 const cache={};const haalStad=(k,ti)=>{const q=k+'/'+ti;return cache[q]||(cache[q]=maakStad(k,ti))};
 function maakMissie(n,plek){const nr=stadVan(n),ti=plek===undefined||plek===null||plek<0?nr%PLEK.length:plek;for(let k=0;k<900;k++){const m=probeer(n,k,haalStad(nr,ti));if(m)return m}throw Error('geen opdracht '+n+' '+ti)}
@@ -37,7 +39,7 @@ function probeer(n,k,st){
  const D=st.dozen,W=st.W,r=rng(n*9301+k*49297+11),tus=(a,b)=>a+(b-a)*r(),f=Math.min(1,(n-1)/60),soort=soortVan(n),ams=st.gracht;
  const zmin=55+25*f,zmax=115+230*f,Z=()=>-tus(zmin,zmax),stoep=()=>(r()<.5?-1:1)*(ams?tus(W-7.5,W-4.4):tus(2,W-4));
  const m={n,soort,st,th:st.th,doelen:[],decor:[],D:[...D],wind:n<4?0:Math.round((r()<.5?-1:1)*tus(.5,1.5+6.5*f)*10)/10,regen:n>5&&r()<({alpen:.7,tokio:.6,haven:.4,amsterdam:.4,parijs:.3,phnompenh:.25,newyork:.12}[st.th]||0),tijd:0,kogels:8};let id=0;
- const doel=o=>{o.id=id++;o.hp=o.hp||1;o.leeft=true;m.doelen.push(o);return o},zicht=p=>vrij(m.D,OOG,p),ver=(p,d)=>m.doelen.every(q=>afst(q.p,p)>d);
+ const doel=o=>{o.id=id++;o.hp=o.hp||1;o.hp0=o.hp;o.leeft=true;m.doelen.push(o);return o},zicht=p=>vrij(m.D,OOG,p),ver=(p,d)=>m.doelen.every(q=>afst(q.p,p)>d);
  /* slinger van lampions over de straat */
  const slinger=(z,y,rood)=>{const N=ams?9:7,P=[];for(let i=0;i<N;i++){const u=(i+1)/(N+1);P.push([-W+2*W*u,y-1.7*4*u*(1-u)-.55,z])}m.decor.push({w:'slinger',z,y,W,P,rood});return P};
  const daken=st.gebouwen.filter(g=>g.dak==='plat'&&g.h<21&&-g.z1>zmin&&-g.z0<zmax+30);
@@ -63,30 +65,68 @@ function probeer(n,k,st){
  if(soort==='baas'){let z=0,p;do{p=[0,0,-tus(80,120+60*f)];if(ams)p[0]=0}while(!zicht([0,5,p[2]])&&++z<20);const B=doel({s:'baas',p:[...p],c:p,bw:Math.min(W-6,8),hp:3+(n>25)+(n>50),moet:true});B.max=B.hp;for(let i=0;i<(n>15?1+(n>40):0);i++)drone();m.kogels=14+(n>30?4:0);m.schiet=true;m.tijd=0}
  /* gekke doelen: een hele opdracht vol, of een als bonus */
  const gek=(w,o={})=>{for(let q=0;q<60;q++){let p;if(w==='disco'){p=[tus(-W+4,W-4),tus(8,13),Z()]}else if(r()<.3&&dakplek()&&w!=='pop')p=dakplek();else p=straat();const e={s:'gek',w,p},B=bollen(e);if(!B.every(b=>zicht(b))||!ver(p,7))continue;return doel({...e,fase:tus(0,6),moet:true,...o})}return null};
+ /* twintig soorten met een eigen regel */
+ const leg=(w,o={},op={})=>{for(let q=0;q<70;q++){const p=(op.dak&&r()<op.dak&&dakplek())||straat();if(op.z)p[2]=-tus(...op.z);if(op.x)p[0]=tus(-op.x,op.x);if(op.y)p[1]+=tus(...op.y);const e={s:'obj',w,p:[...p],c:[...p],fase:tus(0,6),...o},B=bollen({...e,dicht:false});if(!B.every(b=>zicht(b))||!ver(p,op.af||6))continue;if(e.bew){let ok=1;for(let i=0;i<8;i++){const p2=plek({...e},i*2.3);if(!bollen({...e,p:p2,dicht:false}).every(b=>zicht(b)))ok=0}if(!ok)continue}return doel({moet:true,...e})}return null},baan=ams?2:(W-6.3)/2;
+ if(soort==='schijf'){const N=aantal(5,8);for(let i=0;i<N;i++)if(!leg('schijf',{},{dak:.3}))return null;m.kogels=N;m.punten=Math.round(N*(6+1.5*f))}
+ if(soort==='klap'){const N=aantal(5,9);for(let i=0;i<N;i++)if(!leg('klap',{cy:{T:tus(6,7.5),op:4.6-1.2*f}},{dak:.35}))return null;for(let i=0;i<aantal(2,5);i++)if(!leg('klapgoed',{moet:false,verboden:true,cy:{T:tus(6,7.5),op:4}},{dak:.2}))return null;m.kogels=N+6;if(n>30)m.tijd=150}
+ if(soort==='ballon'){const N=aantal(7,14);for(let i=0;i<N;i++)if(!leg('ballon',{bew:'stijg',v:tus(.7,1.1+.7*f),kl:r()*6|0},{x:W-4.5,af:4}))return null;m.kogels=N+5}
+ if(soort==='volgorde'){const N=aantal(4,8);for(let i=0;i<N;i++)if(!leg('nummer',{nr:i+1},{dak:.25}))return null;m.kogels=N+4;m.opRij=true}
+ if(soort==='tijdbom'){const N=aantal(3,6);for(let i=0;i<N;i++)if(!leg('bom',{knal:45+i*(24-7*f)},{dak:.2}))return null;m.kogels=N+4}
+ if(soort==='ufo'){const c=[tus(-4,4),tus(17,23),-tus(75,100+50*f)];if(!zicht(c))return null;const ids=[];for(let i=0;i<4;i++)ids.push(doel({s:'obj',w:'bol',c,p:[...c],bew:'rond',hoek:i*Math.PI/2,fase:0,moet:true}).id);doel({s:'obj',w:'ufo',c,p:[...c],bew:'zweef',fase:0,hp:3,schild:ids,moet:true});m.kogels=13}
+ if(soort==='kooi'){const N=aantal(3,6);for(let i=0;i<N;i++)if(!leg('kooi',{},{dak:.2}))return null;m.kogels=N+4}
+ if(soort==='brand'){const N=aantal(3,5);for(let i=0;i<N;i++)if(!leg('brand'))return null;m.kogels=N+4;m.tijd=150-40*f}
+ if(soort==='fles'){const N=aantal(8,16),A=Math.min(8,N),z0=-tus(44,54+16*f);for(let i=0;i<N;i++){const rij=i<A?0:1,k=rij?N-A:A;doel({s:'obj',w:'fles',p:[((i%A)-(k-1)/2)*.62,.95,z0-rij*4],fase:0,kl:r()*4|0,moet:true})}m.decor.push({w:'plank',b:A*.62+.4,z:z0});if(N>A)m.decor.push({w:'plank',b:(N-A)*.62+.4,z:z0-4});m.kogels=N+5}
+ if(soort==='gong'){const z=-tus(52,62+25*f),af=Math.min(3.6,(W-4.5)/2);for(let i=0;i<4;i++)doel({s:'obj',w:'gong',p:[(i-1.5)*af,0,z],kl:i,fase:i,moet:true});if(!m.doelen.every(d=>bollen(d).every(b=>zicht(b))))return null;m.reeks=Array.from({length:aantal(3,7)},()=>r()*4|0);m.kogels=m.reeks.length*2+3}
+ if(soort==='pinata'){const N=aantal(1,3);for(let i=0;i<N;i++){const p=[tus(-3,3),tus(7,10),-tus(50+i*18,60+i*22)],hp=4+(n>30);if(!zicht(p))return null;doel({s:'obj',w:'pinata',p:[...p],c:p,bew:'slinger',fase:tus(0,6),hp,moet:true});m.decor.push({w:'span',z:p[2],y:p[1]+2.6,W,x:p[0]});m.kogels+=hp-2}m.kogels+=2}
+ if(soort==='konvooi'){const N=aantal(4,8);m.leven=3;for(let i=0;i<N;i++){const x=-baan,y=ams?-1.15:0,a=[x,y,-Math.min(300,zmax+90)],b=[x,y,-34];doel({s:'obj',w:'wagen',boot:ams,aanval:true,a,b,p:[...a],start:3+i*(10-2.5*f),v:tus(5,5.8+2*f),fase:0,hp:2,moet:true})}m.kogels=N*2+4}
+ if(soort==='stil'){const N=aantal(3,6);for(let i=0;i<N;i++)if(!leg('slaper',{},{dak:.35}))return null;m.kogels=N+4;m.lawaai={T:10,op:5-1.2*f,f:3}}
+ if(soort==='lantaarn'){const Z_=['amsterdam','parijs','alpen','marrakech'].includes(st.th),L=st.lampen.filter(q=>-q[2]<zmax+60&&-q[2]>40).map(q=>[q[0],Z_?5.75:6.3,q[2]]).filter(zicht),N=Math.min(L.length,aantal(5,10));for(let i=0;i<N;i++)doel({s:'obj',w:'lamp',p:L.splice(r()*L.length|0,1)[0],plafond:!Z_,fase:0,moet:true});if(N<4)return null;m.kogels=N+4}
+ if(soort==='schotel'){const N=aantal(3,6);for(let i=0;i<N;i++)if(!leg('schotel',{w0:tus(.35,.5+.3*f)},{dak:.6}))return null;m.kogels=N+5}
+ if(soort==='eendjes'){const A=Math.min(9,W-4.5),z=-tus(50,58+22*f),K=Math.floor(2*A/1.7),nZ=aantal(3,6),tot=K*2,zw=new Set();while(zw.size<nZ)zw.add(r()*tot|0);for(let i=0;i<tot;i++){const rij=i<K?0:1;doel({s:'obj',w:'eendje',c:[0,1.1+rij*1.5,z-rij*.5],p:[0,1.1+rij*1.5,z-rij*.5],bew:'band',A,v:(rij?-1:1)*(1.1+.9*f),fase:(i%K)*2*A/K,moet:!zw.has(i),verboden:zw.has(i),zwart:zw.has(i)})}m.decor.push({w:'tent',A,z});m.kogels=tot-nZ+6}
+ if(soort==='vlieger'){const N=aantal(4,8);for(let i=0;i<N;i++){let e,q=0;do{e={s:'obj',w:'vlieger',c:[tus(-W+4,W-4),tus(14,27),Z()],bew:'wapper',fase:tus(0,6),kl:i};e.p=plek(e,0)}while((![0,3,6,9].every(t=>zicht(plek(e,t)))||!ver(e.p,8))&&++q<60);if(q>=60)return null;doel({...e,moet:true})}m.kogels=N+6}
+ if(soort==='dubbel'){const P=aantal(2,4);for(let i=0;i<P;i++){const a=leg('kristal',{kl:i});if(!a)return null;const b=leg('kristal',{kl:i});if(!b)return null;a.paar=b.id;b.paar=a.id}m.samen=11-3*f;m.kogels=P*2+8}
+ if(soort==='valse'){const N=aantal(8,15),V_=aantal(2,4);for(let i=0;i<N;i++)if(!leg('dwerg',i<V_?{vals:true}:{moet:false,verboden:true},{dak:.2,af:4}))return null;m.kogels=V_+3;m.geheim=true}
+ if(soort==='parachute'){const N=aantal(5,10),V_=aantal(2,5),L=[];for(let i=0;i<N+V_;i++)L.push(i<N);for(let i=L.length-1;i>0;i--){const q=r()*(i+1)|0;[L[i],L[q]]=[L[q],L[i]]}m.leven=3;for(let i=0;i<L.length;i++){const x=tus(-W+5,W-5),z=Z();doel({s:'obj',w:'krat',aanval:true,a:[x,46,z],b:[x,.6,z],p:[x,46,z],start:2+i*(6-2*f),v:tus(2.1,2.6+1.1*f),fase:tus(0,6),moet:L[i],verboden:!L[i],goed:!L[i]})}m.kogels=N+6}
  if(soort==='gek'){const N=aantal(4,7),van=r()*6|0;for(let i=0;i<N;i++)if(!gek(GEK[(van+i)%6]))return null;m.kogels=N+6;m.tijd=n>20?170:0}
  else if(['lampion','drone','robot','vuurwerk','camera','baas'].includes(soort)&&r()<.65)gek(GEK[r()*6|0],{moet:false,bonus:true});
  if(!m.doelen.some(d=>d.moet))return null;return m}
+function plekObj(d,t){const f=t+(d.fase||0),c=d.c||d.p;if(d.cy){const u=f%d.cy.T;d.dicht=u>d.cy.op;d.over=d.cy.op-u}if(d.w0){const h=f*d.w0;d.hoek=h;d.dicht=Math.cos(h)<.30;d.over=!d.dicht&&Math.cos(h+d.w0*.7)>.34?1:0}
+ if(d.aanval){const L=afst(d.a,d.b),u=Math.max(0,Math.min(1,(t-d.start)*d.v/L)),z=d.w==='krat'?Math.sin(t*1.1+d.fase)*.9*Math.min(1,(1-u)*6):0;return[d.a[0]+(d.b[0]-d.a[0])*u+z,d.a[1]+(d.b[1]-d.a[1])*u,d.a[2]+(d.b[2]-d.a[2])*u]}
+ switch(d.bew){case'stijg':return[c[0]+Math.sin(f*.7)*.6,c[1]+.6+((t*d.v+d.fase*5.5)%33),c[2]];case'zweef':return[c[0]+Math.sin(t*.23)*4,c[1]+Math.sin(t*.6)*.8,c[2]];case'rond':{const h=t*.42+d.hoek;return[c[0]+Math.sin(t*.23)*4+Math.cos(h)*3.3,c[1]+Math.sin(t*.6)*.8-.35,c[2]+Math.sin(h)*3.3]}case'slinger':return[c[0]+Math.sin(f*1.15)*.95,c[1]-Math.cos(f*2.3)*.08,c[2]];case'band':return[-d.A+(((t*d.v+d.fase)%(2*d.A))+2*d.A)%(2*d.A),c[1],c[2]];case'wapper':return[c[0]+Math.sin(f*.33)*2.2,c[1]+Math.sin(f*.51)*1.4,c[2]+Math.cos(f*.27)*1.5]}return d.p}
 /* plek van een bewegend doel op tijd t */
 function plek(d,t){if(d.s==='robot'){const p=d.stil||(()=>{const T=2*(d.l/d.v+d.rust),u=(t+d.fase)%T,h=d.l/d.v;let q,l=1;if(u<h)q=u/h;else if(u<h+d.rust){q=1;l=0}else if(u<2*h+d.rust){q=1-(u-h-d.rust)/h;l=-1}else{q=0;l=0}d.loop=l;return[d.a[0]+(d.b[0]-d.a[0])*q,d.a[1],d.a[2]+(d.b[2]-d.a[2])*q]})();return p}
  if(d.s==='drone'){if(d.aanval){const L=afst(d.a,d.b),u=Math.max(0,Math.min(1,(t-d.start)*d.v/L));return[d.a[0]+(d.b[0]-d.a[0])*u+Math.sin(t*1.7+d.fase)*1.6*(1-u),d.a[1]+(d.b[1]-d.a[1])*u+Math.sin(t*2.3+d.fase)*.8*(1-u),d.a[2]+(d.b[2]-d.a[2])*u]}return[d.c[0]+Math.sin(t*d.w[0]+d.fase)*d.R[0],d.c[1]+Math.sin(t*d.w[1]+d.fase*2)*d.R[1],d.c[2]+Math.cos(t*d.w[2]+d.fase)*d.R[2]]}
+ if(d.s==='obj')return plekObj(d,t);
  if(d.s==='baas')return[d.c[0]+Math.sin(t*.22)*d.bw,0,d.c[2]+Math.sin(t*.13)*9];
  return d.p}
 /* kwetsbare plekken: [x,y,z,straal,naam] */
-function bollen(d){const p=d.p;switch(d.s){case'robot':return[[p[0],p[1]+1.78,p[2],.25,'kop'],[p[0],p[1]+1.32,p[2],.17,'kern'],[p[0],p[1]+1.25,p[2],.40,'lijf'],[p[0],p[1]+.65,p[2],.33,'lijf']];case'drone':return[[p[0],p[1],p[2],.62,'']];case'baas':return[[p[0],p[1]+5.1,p[2]+1.75,.55,'kern'],[p[0],p[1]+5.2,p[2],1.9,'lijf']];case'lampion':return[[p[0],p[1],p[2],.36,'']];case'gas':return[[p[0],p[1]-.1,p[2],.36,''],[p[0],p[1]+.35,p[2],.34,'']];case'vuurwerk':return[[p[0],p[1],p[2],.55,'']];case'camera':return[[p[0],p[1],p[2],.32,'']];case'gek':{const b=(y,s,n='')=>[p[0],p[1]+y,p[2],s,n];return{clown:[b(2.15,.42,'kop'),b(1.45,.36),b(.55,.62)],pop:[b(4.55,.5),b(3.7,.5),b(2.9,.5),b(2.1,.5),b(1.3,.5)],eend:[b(1.75,.62,'kop'),b(.85,.95)],kabouter:[b(1.35,.38,'kop'),b(.65,.5)],flamingo:[b(2.45,.4,'kop'),b(1.75,.35),b(.75,.85)],disco:[b(0,.68)]}[d.w]}case'kern':return[[p[0],p[1],p[2],.42,'']];default:return[]}}
+function bollen(d){const p=d.p;switch(d.s){case'robot':return[[p[0],p[1]+1.78,p[2],.25,'kop'],[p[0],p[1]+1.32,p[2],.17,'kern'],[p[0],p[1]+1.25,p[2],.40,'lijf'],[p[0],p[1]+.65,p[2],.33,'lijf']];case'drone':return[[p[0],p[1],p[2],.62,'']];case'baas':return[[p[0],p[1]+5.1,p[2]+1.75,.55,'kern'],[p[0],p[1]+5.2,p[2],1.9,'lijf']];case'lampion':return[[p[0],p[1],p[2],.36,'']];case'gas':return[[p[0],p[1]-.1,p[2],.36,''],[p[0],p[1]+.35,p[2],.34,'']];case'vuurwerk':return[[p[0],p[1],p[2],.55,'']];case'camera':return[[p[0],p[1],p[2],.32,'']];case'obj':{const b=(y,s,n='',z=0)=>[p[0],p[1]+y,p[2]+z,s,n];if(d.dicht&&d.cy)return[];return{schijf:[b(1.75,.92)],klap:[b(1.45,.52),b(.75,.45)],klapgoed:[b(1.45,.52),b(.75,.45)],ballon:[b(0,.62)],nummer:[b(1.5,.62)],bom:[b(.62,.62)],bol:[b(0,.42)],ufo:[b(0,1.1),b(.75,.8)],kooi:[b(.95,.27,'',.86)],brand:[b(3.55,.34)],fles:[b(.16,.17),b(.42,.12)],gong:[b(2.05,.78)],pinata:[b(0,.62),b(.45,.4,'',.5)],wagen:[b(1.35,.72,'kern',2.4),b(1.75,1.15,'',-1)],slaper:[b(1.05,.42),b(.55,.5)],lamp:[b(0,.36)],schotel:[b(1.75,.42)],eendje:[b(.28,.34),b(.62,.22)],vlieger:[b(0,.85)],kristal:[b(1.35,.5),b(.8,.45)],dwerg:[b(1.35,.38,'kop'),b(.65,.5)],krat:[b(0,.72)]}[d.w]}case'gek':{const b=(y,s,n='')=>[p[0],p[1]+y,p[2],s,n];return{clown:[b(2.15,.42,'kop'),b(1.45,.36),b(.55,.62)],pop:[b(4.55,.5),b(3.7,.5),b(2.9,.5),b(2.1,.5),b(1.3,.5)],eend:[b(1.75,.62,'kop'),b(.85,.95)],kabouter:[b(1.35,.38,'kop'),b(.65,.5)],flamingo:[b(2.45,.4,'kop'),b(1.75,.35),b(.75,.85)],disco:[b(0,.68)]}[d.w]}case'kern':return[[p[0],p[1],p[2],.42,'']];default:return[]}}
 class Spel{
  constructor(m,o={}){this.m=m;this.o={snel:0,demper:0,...o};this.t=0;this.kogels=m.kogels;this.schoten=0;this.raak=0;this.bal=[];this.val=[];this.straks=[];this.leven=100;this.post=m.leven||0;this.op=null;this.alarm=0;this.fout=0;this.verst=0;this.meld=()=>{};this.stap(0)}
  get v0(){return V0*(1+.09*this.o.snel)}
- resten(){return this.m.doelen.filter(d=>d.moet&&d.leeft).length}
- schiet(o,r){if(this.op||this.kogels<1)return null;this.kogels--;this.schoten++;const v=this.v0,b={p:[...o],v:[r[0]*v,r[1]*v,r[2]*v],t:0,pad:[[...o]],kaats:0,af:0};this.bal.push(b);if(this.m.schiet)this.straks.push({t:this.t+.4,f:()=>this.hoor()});return b}
+ /* mag dit doel nu geraakt worden? */
+ mag(d){if(!d.leeft||d.dicht||d.verboden||!d.moet)return false;if(d.over!==undefined&&d.over<.5)return false;if(d.aanval&&this.t<d.start+1)return false;const m=this.m;if(m.opRij&&d.nr!==(this.volgNr||1))return false;if(m.reeks)return this.toonI>=m.reeks.length&&this.t>(this.toonT||0)+m.reeks.length*.85+.3&&d.kl===m.reeks[this.gi||0];if(d.schild&&d.schild.some(i=>m.doelen[i].leeft))return false;if(m.lawaai){const u=this.stilte();if(!(u>0)||u<.6)return false}return true}
+ /* hoeveel seconden is er nog lawaai? 0 = stil */
+ stilte(){const L=this.m.lawaai,u=this.t-L.f;if(u<0)return 0;const q=u%L.T;return q<L.op?L.op-q:0}
+ toon(){this.toonT=this.t+1;this.toonI=0}
+ resten(){if(this.m.reeks)return this.m.reeks.length-(this.gi||0);return this.m.doelen.filter(d=>d.moet&&d.leeft).length}
+ schiet(o,r){if(this.op||this.kogels<1)return null;this.kogels--;this.schoten++;if(this.m.lawaai&&!this.stilte()){this.wakker=(this.wakker||0)+1;this.meld('wakker',this.wakker)}const v=this.v0,b={p:[...o],v:[r[0]*v,r[1]*v,r[2]*v],t:0,pad:[[...o]],kaats:0,af:0};this.bal.push(b);if(this.m.schiet)this.straks.push({t:this.t+.4,f:()=>this.hoor()});return b}
  hoor(){if(!this.alarm&&Math.random()<.55-.1*this.o.demper)this.alarmeer(2.2)}
  alarmeer(na=1){if(this.alarm)return;this.alarm=this.t+na+.5*this.o.demper;this.meld('alarm');for(const d of this.m.doelen)if(d.s==='robot'&&d.leeft)d.vuurT=this.alarm+3.5+Math.random()*4}
  weg(d,hoe){if(!d.leeft)return;d.leeft=false;d.tw=this.t;if(d.verboden){this.fout++;this.meld('fout',d)}else if(d.moet)this.raak++;else if(d.bonus){this.bonus=(this.bonus||0)+1;this.kogels++;this.meld('bonus',d)}this.meld('stuk',d,hoe);
   if(d.s==='gas')this.boem([d.p[0],d.p[1],d.p[2]],6.3);if(d.s==='vuurwerk')this.boem(d.p,3);if(d.s==='kabel'){this.val.push({d,y:d.last[1],vy:0})}
   if(d.s==='robot'&&!this.alarm)for(const q of this.m.doelen)if(q.s==='robot'&&q.leeft&&q!==d&&afst(q.p,d.p)<22){this.straks.push({t:this.t+1.2,f:()=>this.alarmeer(1.5)});break}}
  boem(p,R){this.meld('boem',p,R);for(const q of this.m.doelen){if(!q.leeft||q.s==='plaat'||q.s==='kabel'||q.s==='baas')continue;const d=afst(q.p,p);if(d<R&&d>.01)this.straks.push({t:this.t+.12+d*.045,f:()=>this.weg(q,'boem')})}}
- treft(d,naam,b,punt){d.hitT=this.t;b.af=afst(punt,OOG);this.verst=Math.max(this.verst,d.leeft&&!d.verboden?b.af:0);if(d.s==='plaat'){return}
+ treft(d,naam,b,punt){if(d.s==='obj'){b.af=afst(punt,OOG);if(!d.verboden)this.verst=Math.max(this.verst,b.af);return this.obj(d,naam,b,punt)}d.hitT=this.t;b.af=afst(punt,OOG);this.verst=Math.max(this.verst,d.leeft&&!d.verboden?b.af:0);if(d.s==='plaat'){return}
   if(d.pantser){this.meld('ketst',punt);return}if(d.s==='baas'){if(naam==='kern'&&this.kernOpen(d)){d.hp--;this.meld('kernraak',punt,d);if(d.hp<1){this.weg(d,'kogel');this.boem([d.p[0],5,d.p[2]],8)}}else this.meld('ketst',punt);return}
   if(d.s==='robot'){d.hp-=naam==='kop'||naam==='kern'?3:1;if(d.hp<1)this.weg(d,naam);else{this.meld('schamp',punt,d);this.alarmeer(.8)}return}this.weg(d,'kogel')}
+ obj(d,naam,b,punt){const m=this.m;if(d.dicht||d.schild&&d.schild.some(i=>m.doelen[i].leeft)){this.meld('ketst',punt);return}
+  if(m.opRij&&d.nr!==(this.volgNr||1)){this.fout++;this.meld('fout',d);this.meld('ketst',punt);return}
+  if(m.reeks){this.meld('gong',d);this.gongT=this.t;if(d.kl===m.reeks[this.gi||0]){this.gi=(this.gi||0)+1;this.raak++}else{this.fout++;this.gi=0;this.meld('fout',d);this.toon()}return}
+  if(d.w==='schijf'){const a=Math.hypot(punt[0]-d.p[0],punt[1]-d.p[1]-1.75),q=a<.14?10:a<.30?9:a<.46?8:a<.62?7:a<.78?6:5;this.score=(this.score||0)+q;d.leeft=false;d.tw=this.t;this.raak++;this.meld('punt',d,q,punt);return}
+  d.hp-=naam==='kern'?2:1;if(d.hp>0){this.meld('tik',d,punt);return}this.weg(d,'kogel');if(m.opRij)this.volgNr=(this.volgNr||1)+1;
+  if(d.w==='bom')this.meld('sis',d);if(d.w==='wagen')this.meld('boem',[d.p[0],d.p[1]+1.2,d.p[2]],3.5);
+  if(d.paar!==undefined){const e=m.doelen[d.paar];if(e.leeft)this.straks.push({t:this.t+m.samen,f:()=>{if(e.leeft&&!this.op){d.leeft=true;d.hp=1;this.raak--;this.meld('nieuw',d);this.meld('terug',d)}}})}}
  kernOpen(d){return(this.t%5)<3.4}
  stap(dt){const m=this.m;this.t+=dt;for(const d of m.doelen)if(d.leeft&&!d.vast)d.p=plek(d,this.t);
   for(const s of this.straks.slice())if(this.t>=s.t){this.straks.splice(this.straks.indexOf(s),1);s.f()}
@@ -106,15 +146,19 @@ class Spel{
   /* machines die terugschieten */
   if(this.alarm&&this.t>this.alarm)for(const d of m.doelen)if(d.s==='robot'&&d.leeft&&!d.pantser){if(!d.stil)d.stil=[...d.p];if(!d.vuurT)d.vuurT=this.t+3.5;if(!d.mikt&&this.t>d.vuurT-1.3&&vrij(m.D,[d.p[0],d.p[1]+1.5,d.p[2]],OOG)){d.mikt=true;this.meld('mik',d)}if(this.t>d.vuurT){const N=m.doelen.filter(q=>q.s==='robot'&&q.leeft&&!q.pantser).length;d.vuurT=this.t+(4.4+Math.random()*2.6)*Math.max(1,N*.72);d.mikt=false;if(vrij(m.D,[d.p[0],d.p[1]+1.5,d.p[2]],OOG))this.salvo(d,7+Math.min(4,m.n*.05),.5)}}
   for(const d of m.doelen)if(d.s==='baas'&&d.leeft){if(!d.vuurT)d.vuurT=this.t+9;if(!d.mikt&&this.t>d.vuurT-1.5){d.mikt=true;this.meld('mik',d)}if(this.t>d.vuurT){d.vuurT=this.t+6.5;d.mikt=false;this.salvo(d,11+Math.min(6,m.n*.06),.5)}}
-  for(const d of m.doelen)if(d.aanval&&d.leeft&&afst(d.p,d.b)<.6){d.leeft=false;d.moet=false;this.post--;this.meld('boem',d.p,2.5);this.meld('post');if(this.post<1)return this.klaar(false,'post')}
-  if(!this.resten()&&!this.straks.length)return this.klaar(true);if(m.tijd&&this.t>m.tijd&&!this.bal.length&&!this.straks.length)return this.klaar(false,'tijd');
+  if(m.lawaai){const l=this.stilte()>0;if(l!==this.wasLuid){this.wasLuid=l;this.meld('lawaai',l)}if((this.wakker||0)>1&&!this.bal.length)return this.klaar(false,'wakker')}
+  if(m.reeks){if(this.toonT===undefined)this.toon();if(this.toonI<m.reeks.length&&this.t>this.toonT+this.toonI*.85)this.meld('gongtoon',m.reeks[this.toonI++]);else if(this.toonI>=m.reeks.length&&this.t>Math.max(this.gongT||0,this.toonT+m.reeks.length*.85)+14){this.gi=0;this.gongT=this.t;this.toon()}}
+  for(const d of m.doelen)if(d.knal&&d.leeft&&this.t>d.knal){this.meld('boem',[d.p[0],d.p[1]+.6,d.p[2]],7);return this.klaar(false,'bom')}
+  for(const d of m.doelen)if(d.aanval&&d.goed&&d.leeft&&afst(d.p,d.b)<.6){d.leeft=false;d.geland=true;this.meld('geland',d)}
+  for(const d of m.doelen)if(d.aanval&&d.leeft&&afst(d.p,d.b)<.6){d.leeft=false;d.moet=false;this.post--;if(d.w==='wagen'){d.weg=true;this.meld('ontsnapt',d)}else this.meld('boem',d.p,2.5);this.meld('post');if(this.post<1)return this.klaar(false,'post')}
+  if(!this.resten()&&(!this.straks.length||m.samen))return m.punten&&(this.score||0)<m.punten?this.klaar(false,'punten'):this.klaar(true);if(m.tijd&&this.t>m.tijd&&!this.bal.length&&!this.straks.length)return this.klaar(false,'tijd');
   if(this.fout>1)return this.klaar(false,'fout');if(m.eenSchot&&this.schoten&&!this.bal.length&&!this.straks.length&&this.raak&&this.resten())return this.klaar(false,'ketting');
-  if(this.kogels<1&&!this.bal.length&&!this.straks.length&&!this.val.length&&this.resten()){this.leegT=(this.leegT||0)+dt;if(this.leegT>1.2)this.klaar(false,'leeg')}else this.leegT=0}
+  if(this.kogels<1&&!this.bal.length&&!this.straks.length&&!this.val.length&&this.resten()){this.leegT=(this.leegT||0)+dt;if(this.leegT>1.2)this.klaar(false,m.punten?'punten':'leeg')}else this.leegT=0}
  /* de eerste salvo's gaan altijd naast en na een treffer heb je even rust */
  salvo(d,k,kans){this.salvos=(this.salvos||0)+1;const tref=!this.dekking&&this.salvos>2&&this.t-(this.pijnT===undefined?-9:this.pijnT)>4&&Math.random()<kans;this.meld('vuur',d,tref);if(tref)this.pijn(k)}
  pijn(k){this.pijnT=this.t;this.leven=Math.max(0,this.leven-k);this.meld('pijn',k);if(this.leven<=0)this.klaar(false,'leven')}
- klaar(w,waarom){if(this.op)return;this.op=w?'win':'mis';this.waarom=waarom;if(w){const z=this.schoten<=Math.max(1,this.m.eenSchot?1:Math.ceil(this.m.doelen.filter(d=>d.moet).length*1.34+(this.m.soort==='baas'?2:0)));this.sterren=1+(z?1:0)+(this.fout===0&&this.leven>65&&(!this.m.leven||this.post===this.m.leven)?1:0)}else this.sterren=0;this.meld('klaar',w,waarom)}
+ klaar(w,waarom){if(this.op)return;this.op=w?'win':'mis';this.waarom=waarom;if(w){const z=this.schoten<=Math.max(1,this.m.eenSchot?1:Math.ceil((this.m.reeks?this.m.reeks.length:this.m.doelen.filter(d=>d.moet).reduce((a,d)=>a+(d.s==='obj'&&d.w!=='wagen'?d.hp0||1:1),0))*1.34+(this.m.soort==='baas'?2:0)));this.sterren=1+(z?1:0)+(this.fout===0&&this.leven>65&&(!this.m.leven||this.post===this.m.leven)?1:0)}else this.sterren=0;this.meld('klaar',w,waarom)}
 }
 /* richting om punt p te raken, met val en wind (en voorhouden bij beweging) */
 function richt(p,v,wind,beweeg){let q=p,t=0;for(let i=0;i<6;i++){const d=afst(q,OOG);t=d/v;q=beweeg?beweeg(t):p}const doel=[q[0]-.5*wind*WK*t*t,q[1]+.5*G*t*t,q[2]];return nrm(min(doel,OOG))}
-return{PLEK,maakStad,haalStad,stadVan,maakMissie,Spel,plek,bollen,vrij,richt,raakDoos,soortVan,OOG,V0,G,WK,LAMPZ,THEMA,rng,afst,nrm,min}});
+return{RIJ,ALLE,PLEK,maakStad,haalStad,stadVan,maakMissie,Spel,plek,bollen,vrij,richt,raakDoos,soortVan,OOG,V0,G,WK,LAMPZ,THEMA,rng,afst,nrm,min}});
